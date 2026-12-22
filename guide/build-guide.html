@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Drain Bot build guide</title>
+<style>
+@page{size:A4;margin:14mm 14mm 13mm}
+*{box-sizing:border-box}
+body{font:10pt/1.38 "Segoe UI",system-ui,sans-serif;color:#1c1a15;margin:0;max-width:182mm}
+h1{font-size:23pt;line-height:1.1;margin:0 0 4pt;letter-spacing:-.02em}
+h2{font-size:14.5pt;margin:15pt 0 5pt;padding-top:5pt;border-top:3pt solid #f7b500;break-after:avoid}
+h3{font-size:11pt;margin:9pt 0 2pt;break-after:avoid}
+p{margin:0 0 6pt}ul,ol{margin:0 0 6pt;padding-left:16pt}li{margin-bottom:2.5pt}
+table{border-collapse:collapse;width:100%;margin:3pt 0 8pt;font-size:9.3pt}
+th{text-align:left;background:#1c1a15;color:#fff;font-weight:600;padding:3.5pt 6pt}
+td{border-bottom:.6pt solid #cfc8b8;padding:3.5pt 6pt;vertical-align:top}
+tr{break-inside:avoid}
+code{font:600 9.4pt Consolas,monospace;background:#f3f0e8;padding:0 2pt;border-radius:2pt}
+.stop{border:1.6pt solid #c4161c;border-radius:4pt;padding:6pt 9pt;margin:6pt 0 8pt;break-inside:avoid}
+.stop b:first-child{color:#c4161c}
+.new{break-before:page;margin-top:0}
+.lead{font-size:11.4pt}
+.pin .k{font-weight:700;white-space:nowrap}
+.pin{break-inside:avoid}
+svg{display:block;width:100%;height:auto;margin:4pt 0 6pt}
+.q{break-inside:avoid;margin-bottom:6pt}.q b{display:block}
+</style></head><body>
+
+<h1>Drain Bot: build guide</h1>
+<p class="lead">Semi-autonomous drain cleaning robot. The <b>phone drives the car</b>, and the <b>yellow arm works from its own remote</b>. Work through it top to bottom. Each stage ends with something that works, so whenever time runs out you still have a robot to show.</p>
+
+<div class="stop"><b>This wiring is for your parts:</b> ESP32 DevKit V1, <b>two</b> L298N drivers, HC-SR04 sensors, four geared motors, and a <b>12 V lead-acid</b> battery. Different parts? Check the wiring first.</div>
+
+<h2>1. What the robot will do at the display</h2>
+<p>This is the plan. The code passes its tests in <b>simulation</b>, and it starts on a real ESP32. The motors, sensors and finished robot are <b>not tested yet</b>. Only say a feature works once you have seen it work on the robot.</p>
+<table><tr><th style="width:33%">Feature in the write-up</th><th>At the display</th></tr>
+<tr><td>Phone control</td><td>Yes. The robot makes its own Wi-Fi and the phone opens a control page. <b>Changed from Blynk:</b> Blynk needs internet and an account, and a hall's Wi-Fi can fail in the middle of a demo.</td></tr>
+<tr><td>JCB-style bucket</td><td>Yes, using the ready-made robotic arm with a scoop in its gripper. <b>Changed:</b> a person moves it with its own remote. It uses geared DC motors, not two servos.</td></tr>
+<tr><td>Obstacle stop and alert</td><td>Yes. Forward locks at 20 cm and the phone shows a red alert.</td></tr>
+<tr><td>Wall following and bends</td><td><b>Next version.</b> Needs two more sensors. The code is ready, so show it in the simulation.</td></tr>
+<tr><td>Battery low alert</td><td>Yes, if you fit its five 10k resistors. Shows red on the phone.</td></tr>
+<tr><td>Container full alert</td><td><b>Next version.</b> Needs one more sensor.</td></tr>
+<tr><td>Floats, waterproof box</td><td>Fitted as part of the design. <b>Say they are not water tested.</b> Do not put it in water with the electronics on.</td></tr></table>
+
+<h2>2. Parts to collect</h2>
+<p>Missing something? Open <code>config.h</code> and set its line to <code>false</code> (for example <code>HAS_BATTERY_SENSE = false</code>). Everything else keeps working.</p>
+<table><tr><th style="width:41%">Part</th><th style="width:9%">Qty</th><th>If you don't have it</th></tr>
+<tr><td>ESP32 DevKit + USB <b>data</b> cable</td><td>1</td><td>Essential. A charge-only cable will not upload code.</td></tr>
+<tr><td>L298N motor drivers</td><td>2</td><td>One can drive all four motors, but runs hotter.</td></tr>
+<tr><td>Metal chassis with four geared motors</td><td>1</td><td>Essential.</td></tr>
+<tr><td>Motor battery, switch, 5 A fuse</td><td>1</td><td>Essential. 12 V lead-acid. See section 3.</td></tr>
+<tr><td>USB power bank (for the ESP32)</td><td>1</td><td>A laptop USB port works for testing.</td></tr>
+<tr><td>Yellow arm, its remote, fresh batteries</td><td>1</td><td>Tape a plastic cup to the front of the car to show the idea.</td></tr>
+<tr><td>HC-SR04 ultrasonic sensors</td><td>1</td><td>The front one. Three more can be added later.</td></tr>
+<tr><td>Resistors: 1k</td><td>3</td><td>Or one 1k and one 2k. Essential for the sensor.</td></tr>
+<tr><td>Resistors: 10k</td><td>7</td><td>2 for the motor pins, 5 for the battery reading.</td></tr>
+<tr><td>Multimeter, jumper wires, breadboard, tape, cardboard</td><td></td><td>Also a plastic cup, which becomes the scoop.</td></tr></table>
+
+<h2 class="new">3. Power wiring</h2>
+<p>Two separate supplies. Motors pull sudden bursts of current. If the ESP32 shared that supply, the voltage could dip and restart it in the middle of the demo. The arm keeps its own batteries and connects to nothing.</p>
+<svg viewBox="0 0 720 272" role="img" aria-label="Power wiring diagram" font-family="Segoe UI,sans-serif" font-size="13">
+ <defs><style>.b{fill:#fff;stroke:#1c1a15;stroke-width:2}.y{fill:#fde9ae}.t{font-weight:700}.s{font-size:11.5px;fill:#5f594c}.p{stroke:#c4161c;stroke-width:3;fill:none}.g{stroke:#1c1a15;stroke-width:3;fill:none}.gap{stroke:#fff;stroke-width:12;fill:none}</style></defs>
+ <path class="p" d="M148 35H176M264 35H296M372 35H424M396 35V131H424M552 35H592M552 131H592M148 131H176M312 122H336"/>
+ <circle cx="396" cy="35" r="5" fill="#c4161c"/>
+ <path class="gap" d="M410 122V140"/>
+ <path class="g" d="M20 58H7V234M84 160V234M244 160V234M424 58H410V234M488 160V234M5.5 234H500"/>
+ <g fill="#1c1a15"><circle cx="84" cy="234" r="4.5"/><circle cx="244" cy="234" r="4.5"/><circle cx="410" cy="234" r="4.5"/><circle cx="488" cy="234" r="4.5"/></g>
+ <rect class="b y" x="20" y="10" width="128" height="60" rx="6"/><text class="t" x="32" y="35">Motor battery</text><text class="s" x="32" y="54">12 V lead-acid</text>
+ <rect class="b" x="176" y="18" width="88" height="34" rx="6"/><text class="t" x="193" y="40" font-size="12">Fuse 5 A</text>
+ <rect class="b" x="296" y="18" width="76" height="34" rx="6"/><text class="t" x="315" y="40" font-size="12">Switch</text>
+ <rect class="b" x="424" y="10" width="128" height="58" rx="6"/><text class="t" x="436" y="34">LEFT L298N</text><text class="s" x="436" y="53">"12V" and GND</text>
+ <rect class="b" x="592" y="10" width="120" height="58" rx="6"/><text class="t" x="604" y="34">2 left motors</text><text class="s" x="604" y="53">OUT1-2, OUT3-4</text>
+ <rect class="b" x="424" y="102" width="128" height="58" rx="6"/><text class="t" x="436" y="126">RIGHT L298N</text><text class="s" x="436" y="145">"12V" and GND</text>
+ <rect class="b" x="592" y="102" width="120" height="58" rx="6"/><text class="t" x="604" y="126">2 right motors</text><text class="s" x="604" y="145">OUT1-2, OUT3-4</text>
+ <rect class="b y" x="20" y="102" width="128" height="58" rx="6"/><text class="t" x="32" y="126">Power bank</text><text class="s" x="32" y="145">USB cable</text>
+ <rect class="b" x="176" y="102" width="136" height="58" rx="6"/><text class="t" x="188" y="126">ESP32</text><text class="s" x="188" y="145">VIN pin gives 5 V</text>
+ <text x="318" y="112" font-size="11.5" fill="#c4161c">to the sensor</text>
+ <text class="t" x="20" y="258">Black line: every GND joined together, including the sensor</text>
+ <text class="s" x="440" y="258">Dot = joined. Gap = crossing, not joined.</text>
+</svg>
+<div class="stop"><b>Never connect the arm to the motor battery or the ESP32.</b> Arms of this type use small 3 V motors, and this battery could burn them out.</div>
+<ul>
+<li><b>The chassis is metal.</b> Put cardboard under every board and tape over bare wire ends, or they can short against it.</li>
+<li>On both L298Ns, <b>pull off the two small jumpers on ENA and ENB</b>, because the ESP32 controls speed there. Leave the 5V jumper on. Leave the "5V" terminals empty.</li>
+<li><b>Each jumper you pull leaves two bare pins, and one carries 5 V.</b> Use the pin in the same row as IN1 to IN4. The one behind it must never touch the ESP32.</li>
+<li>Never connect the motor battery to the ESP32. Its power comes only from USB.</li>
+<li><b>Order:</b> plug in the ESP32, wait for the DrainBot Wi-Fi, then switch on the battery. At the end, battery off first. Also switch it <b>off</b> whenever you move a wire or upload code.</li></ul>
+
+<h3>Resistors that protect the ESP32's pins</h3>
+<svg viewBox="0 0 720 112" role="img" aria-label="Resistor dividers for the echo pin and the battery" font-family="Segoe UI,sans-serif" font-size="13" style="break-inside:avoid">
+ <g fill="none" stroke="#1c1a15" stroke-width="2.4"><path d="M54 26H84M144 26H236M194 26V44M194 80V92M178 92H210M184 97H204M190 102H198"/><rect x="84" y="16" width="60" height="20" fill="#fde9ae"/><rect x="184" y="44" width="20" height="36" fill="#fde9ae"/>
+ <path d="M458 26H488M574 26H660M622 26V44M622 80V92M606 92H638M612 97H632M618 102H626"/><rect x="488" y="16" width="86" height="20" fill="#fde9ae"/><rect x="612" y="44" width="20" height="36" fill="#fde9ae"/></g>
+ <g font-weight="700"><text x="10" y="31">ECHO</text><text x="107" y="31">1k</text><text x="212" y="67">2k</text><text x="242" y="31">ESP32 pin</text>
+ <text x="388" y="31">Battery +</text><text x="505" y="31">4 × 10k</text><text x="640" y="67">10k</text><text x="666" y="31">pin 32</text></g>
+ <g font-size="11.5" fill="#5f594c"><text x="10" y="66">Turns 5 V into 3.3 V.</text><text x="10" y="82">One set per sensor.</text><text x="242" y="66">No 2k? Use two 1k</text><text x="242" y="82">end to end.</text><text x="388" y="66">Divides the voltage by 5.</text><text x="388" y="82">Four 10k end to end on top.</text></g>
+</svg>
+<p>The symbol at the bottom means GND. Also fit <b>one 10k from pin 25 to GND and one from pin 33 to GND</b>, so the wheels cannot kick while the ESP32 starts.</p>
+<h3>The 12 V lead-acid battery</h3>
+<ul>
+<li><b>Put the 5 A fuse right at the battery's + terminal.</b> This battery can push enough current to melt a wire or start a fire if anything shorts. Tape over both terminals until you need them. Carry spare 5 A fuses, and never fit a bigger one.</li>
+<li>Charge it <b>off the robot</b>, then let it rest. A full one reads about 12.7 V. Never leave the charger connected.</li>
+<li>The code limits the motors to about 7 V, because their label could not be read. Start with the slider at its lowest. If a motor or L298N gets too hot to touch, switch off.</li>
+<li>It is heavy. If the car struggles, leave the battery on the table and use longer, thick wires.</li>
+<li>Using 2 × 18650 (7.4 V) instead? The wiring is the same. In <code>config.h</code>, set <code>LEAD_ACID_12V</code> to <code>false</code> and upload again. The car will be slower.</li></ul>
+
+<h2 class="new">4. Signal wiring</h2>
+<p>Pin 25 is printed <b>D25</b> on the board, and so on. <b>Do not use D12</b>: it can stop the ESP32 from starting. Where two pins are listed, join them on the breadboard and run one wire to the ESP32.</p>
+<table class="pin"><tr><th style="width:24%">From</th><th style="width:17%">Pin on it</th><th style="width:17%">ESP32 pin</th><th>Note</th></tr>
+<tr><td rowspan="3"><b>LEFT</b> L298N</td><td class="k">ENA + ENB</td><td class="k">25</td><td>speed. Also 10k from 25 to GND</td></tr><tr><td class="k">IN1 + IN3</td><td class="k">26</td><td>direction</td></tr><tr><td class="k">IN2 + IN4</td><td class="k">27</td><td>direction</td></tr>
+<tr><td rowspan="3"><b>RIGHT</b> L298N</td><td class="k">ENA + ENB</td><td class="k">33</td><td>speed. Also 10k from 33 to GND</td></tr><tr><td class="k">IN1 + IN3</td><td class="k">14</td><td>direction</td></tr><tr><td class="k">IN2 + IN4</td><td class="k">13</td><td>direction</td></tr>
+<tr><td>Front sensor</td><td class="k">TRIG / ECHO</td><td class="k">21 / 35</td><td><b>ECHO goes through the 1k and 2k.</b> VCC to VIN (5 V).</td></tr>
+<tr><td>Wall sensor, front</td><td class="k">TRIG / ECHO</td><td class="k">22 / 34</td><td rowspan="3"><b>Later. Leave these out of the prototype.</b> Each is wired like the front sensor, with its own 1k and 2k.</td></tr>
+<tr><td>Wall sensor, rear</td><td class="k">TRIG / ECHO</td><td class="k">23 / VN (39)</td></tr>
+<tr><td>Container sensor</td><td class="k">TRIG / ECHO</td><td class="k">4 / VP (36)</td></tr>
+<tr><td>Battery reading</td><td class="k">divider middle</td><td class="k">32</td><td>four 10k and one 10k, see section 3</td></tr></table>
+
+
+
+<h2>5. Build in this order</h2>
+<p>Do not wire everything and then switch on. Add one stage, test it, then move on. For tests, open the Serial Monitor at <b>115200</b> and type <code>?</code> to see the test menu.</p>
+<table><tr><th style="width:18%">Stage</th><th>Do this</th><th style="width:33%">Move on only when</th></tr>
+<tr><td><b>1. ESP32 alone</b></td><td>Board: <b>DOIT ESP32 DEVKIT V1</b>. Upload with nothing else connected. On the phone turn off mobile data, join Wi-Fi <b>DrainBot</b> (the password is in <code>secrets.h</code>), open <b>http://192.168.4.1</b></td><td>The control page opens and says "Ready" or names a sensor to check.</td></tr>
+<tr><td><b>2. Driving</b></td><td>Wire both L298Ns. Each motor gets its own output: red to OUT1 or OUT3, black to OUT2 or OUT4. <b>Lift the wheels off the table.</b> Type <code>1</code> for left, <code>2</code> for right.</td><td>Both wheels on a side drive forward. If one goes backwards, swap its two wires. A whole side? See section 8.</td></tr>
+<tr><td><b>3. Obstacle stop</b></td><td>Fix the front sensor where the arm cannot swing in front of it. Type <code>p</code> for live readings.</td><td>Your hand at 15 cm shows <b>"f":15</b> or close, and Forward locks.</td></tr>
+<tr><td><b>4. Arm</b></td><td>On the table, move every joint both ways with its remote. <b>If it starts clicking, let go: that joint is at its limit.</b> Cut a cup into a scoop and tape it into the gripper. Then fix it to the middle of the plate with bolts or cable ties.</td><td>It scoops paper, and the car drives and turns without tipping. <b>If not, stand the arm beside the drain.</b></td></tr>
+<tr><td><b>5. Container</b> (later)</td><td>Sensor above the container, looking down. Set <code>HAS_BIN_SENSOR</code> and <code>BIN_EMPTY_CM</code>.</td><td>Filling it with crushed paper shows "Container full" after 2 seconds.</td></tr>
+<tr><td><b>6. Follow wall</b> (later)</td><td>Both on the <b>right</b>, level with the outside of the tyres. Set <code>HAS_WALL_SENSORS</code>.</td><td>Both read the same beside a straight wall. <b>Follow wall</b> holds about 15 cm.</td></tr>
+<tr><td><b>7. Finish</b></td><td>Battery reading, foam floats, enclosure, cable ties.</td><td>One full rehearsal on battery power.</td></tr></table>
+<div class="stop"><b>For the prototype, do stages 1 to 4, then 7.</b> One that drives, stops and scoops reliably beats one with every feature half working.</div>
+
+<h2 class="new">6. Setting up the display</h2>
+<ul>
+<li><b>The drain:</b> a long strip of stiff cardboard, about 20 cm tall, standing beside the robot's path.</li>
+<li><b>The obstacle:</b> a cardboard box, wider than the sensor and taller than its height above the floor. Cloth and foam absorb the sound, so the sensor won't see them.</li>
+<li><b>Later, for wall following:</b> turn the wall about 30° <b>away</b> from the robot for the bend, and put a box across the end. The robot cannot tell "wall ended" from "wall bends".</li>
+<li><b>The waste:</b> dry leaves, paper and light plastic only. This type of arm lifts about 100 g, including the scoop. No water or wet mud near the electronics.</li>
+<li><b>Two people:</b> one drives with the phone, the other works the arm. Practise together.</li>
+<li><b>The phone:</b> open the page on <b>one phone only</b>. Set its screen timeout to 5 minutes or more and turn on Do Not Disturb, because the robot stops if the screen turns off.</li>
+<li><b>Speed check:</b> at full slider, 1 metre should take 1.5 seconds or more. If the car is faster, keep the slider low.</li>
+<li><b>Power bank:</b> run the ESP32 on it for 10 minutes first. Some switch off by themselves.</li>
+<li>Bring charged batteries, spare arm batteries (4 × D if it is an OWI-535), the laptop, the USB cable, tape and spare jumper wires. Take a video of it working at home as a backup.</li></ul>
+<h3>Two-minute demo</h3>
+<ol><li>Say the problem: blocked drains flood roads, and people clean them by hand.</li>
+<li>Drive it to the drain from the phone and stop. The second person scoops waste into the container with the arm.</li>
+<li><b>Fold the arm in over the robot</b>, then drive on. Put a box in front. It stops by itself, and the phone turns red.</li>
+<li>Drive back a little, then press <b>STOP</b> to show the operator is always in control.</li>
+<li>Open the simulation on the laptop and show the next version following the wall round a bend.</li></ol>
+
+<h2>7. Questions people may ask</h2>
+<p>Learn the idea, then say it in your own words. If someone asks who wrote the code, say you had help, then explain how it works.</p>
+<div class="q"><b>Why "semi" autonomous?</b>It stops for obstacles by itself, and also stops if the phone disconnects. A person drives it and works the arm. Following the wall by itself is the next version: the code is ready and runs in the simulation, but it needs two more sensors.</div>
+<div class="q"><b>How will the next version know the drain is bending?</b>Two sensors on the side will measure the distance to the wall. If both read 15 cm, it is parallel. If the front one suddenly reads much more than the rear one, the wall has turned away, so it slows down and turns towards it.</div>
+<div class="q"><b>How does an ultrasonic sensor measure distance?</b>It sends a sound too high to hear and times the echo. Sound travels about 0.034 cm in a microsecond, and it goes there and back, so distance = time × 0.034 ÷ 2.</div>
+<div class="q"><b>What if one reading is wrong?</b>The robot takes the middle value of the last three readings, so a single bad echo is ignored.</div>
+<div class="q"><b>What if the phone disconnects?</b>The phone sends a message several times a second. If the robot hears nothing for 1.5 seconds, the car stops.</div>
+<div class="q"><b>Why resistors on the sensors?</b>The sensor's echo signal is 5 V, but an ESP32 pin is only safe up to 3.3 V. Two resistors divide the voltage.</div>
+<div class="q"><b>Did you build the arm?</b>No, say it is a ready-made kit arm. The work here is turning it into a drain cleaner: the car, the sensors, the phone control and how they fit together.</div>
+<div class="q"><b>Why is the arm not automatic?</b>Its motors have no position sensors, so the robot cannot know where the arm is. The next version would use servos or add sensors. The code for an automatic scoop, lift and dump is already written and tested in simulation.</div>
+<div class="q"><b>Why not real hydraulics?</b>A pump, oil and cylinders are heavy and expensive. Geared motors copy the same movement at this size. A full-size machine would need stronger actuators.</div>
+<div class="q"><b>Would this work in a real drain?</b>Not yet, and it is good to say so. A real drain's wall is below the road, so side sensors would look over the top of it unless there is a kerb. They would need to be angled down or mounted lower. HC-SR04 sensors are also not waterproof. Waterproof ones such as the JSN-SR04T cannot measure very close distances (roughly under 20 to 25 cm), so the robot would have to keep further from the wall.</div>
+<div class="q"><b>How much foam does it need to float?</b>One litre of foam holds up about one kilogram, minus the foam's own weight. A 2 kg robot needs more than 2 litres, and about 3 litres to be safe.</div>
+
+<h2>8. When something goes wrong</h2>
+<table><tr><th style="width:36%">What you see</th><th>Likely cause and fix</th></tr>
+<tr><td>Upload stuck at "Connecting..."</td><td>Hold the ESP32's <b>BOOT</b> button until it starts. Then try another cable (it must carry data) and check the port.</td></tr>
+<tr><td>Phone says "no internet" and leaves the Wi-Fi</td><td>Turn off mobile data and choose "stay connected".</td></tr>
+<tr><td>"ESP32 power dipped" on the phone</td><td>The ESP32 is sharing power with the motors, or the USB cable is weak. Use the power bank.</td></tr>
+<tr><td>Motors hum but don't turn</td><td>Speed is too low or the battery is flat. Raise the slider. For Follow wall, raise <code>AUTO_SPEED</code> and <code>CURVE_SPEED</code> by 10 at a time.</td></tr>
+<tr><td>Motors do nothing</td><td>Battery switch off, a wire on the wrong pin, or the grounds are not joined.</td></tr>
+<tr><td>One whole side runs backwards</td><td>In <code>config.h</code>, set <code>INVERT_LEFT</code> or <code>INVERT_RIGHT</code> to <code>true</code> and upload again.</td></tr>
+<tr><td>Motors only run at full speed</td><td>The ENA and ENB jumpers are still on. Switch off, then pull them.</td></tr>
+<tr><td>Sensor shows "check" (or -2)</td><td>It is not answering: VCC, GND, TRIG or ECHO is loose, or TRIG and ECHO are swapped.</td></tr>
+<tr><td>Front sensor always says it is blocked</td><td>It can see the arm (fold the arm or move the sensor), or it is not wired yet (set <code>HAS_FRONT_SENSOR = false</code>).</td></tr>
+<tr><td>Arm is slow or a joint clicks</td><td>Slow: change its batteries. Clicking: the joint is at its limit or lifting too much. Let go of the switch.</td></tr>
+<tr><td>Car tips, or drags when turning</td><td>The arm is too heavy or too high for this car. Stand it beside the drain.</td></tr>
+<tr><td>Follow wall turns the wrong way</td><td>Left and right motors are swapped, or the sensors are on the left. For the left, set <code>WALL_ON_RIGHT = false</code>.</td></tr>
+<tr><td>Anything smells hot, or the battery is warm or swollen</td><td><b>Switch off and unplug the battery.</b> Find the short circuit before trying again. Never reuse a swollen battery.</td></tr></table>
+</body></html>

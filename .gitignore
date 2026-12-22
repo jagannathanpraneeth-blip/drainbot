@@ -1,0 +1,9 @@
+# Private
+secrets.h
+
+# Build output
+*.exe
+.pio/
+build/
+__pycache__/
+node_modules/

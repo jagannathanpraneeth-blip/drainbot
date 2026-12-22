@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1640" width="1800" height="1640" font-family="Arial, Helvetica, sans-serif">
+<rect width="1800" height="1640" fill="#fff"/>
+<rect x="60" y="130" width="600" height="200" rx="10" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+<rect x="710" y="130" width="1060" height="200" rx="10" fill="#f4f4f4" stroke="#111111" stroke-width="4"/>
+<rect x="130" y="490" width="1500" height="430" rx="10" fill="#fbfbfb" stroke="#999" stroke-width="4"/>
+<rect x="222" y="552" width="56" height="336" rx="20" fill="#fff3c4" stroke="#8a6d00" stroke-width="3"/>
+<circle cx="250" cy="580" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="250" cy="650" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="250" cy="720" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="250" cy="790" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="250" cy="860" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<rect x="472" y="552" width="56" height="336" rx="20" fill="#fff3c4" stroke="#8a6d00" stroke-width="3"/>
+<circle cx="500" cy="580" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="500" cy="650" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="500" cy="720" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="500" cy="790" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="500" cy="860" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<rect x="722" y="552" width="56" height="336" rx="20" fill="#fff3c4" stroke="#8a6d00" stroke-width="3"/>
+<circle cx="750" cy="580" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="750" cy="650" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="750" cy="720" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="750" cy="790" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="750" cy="860" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<rect x="972" y="552" width="56" height="336" rx="20" fill="#fff3c4" stroke="#8a6d00" stroke-width="3"/>
+<circle cx="1000" cy="580" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1000" cy="650" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1000" cy="720" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1000" cy="790" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1000" cy="860" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<rect x="1222" y="552" width="56" height="336" rx="20" fill="#fff3c4" stroke="#8a6d00" stroke-width="3"/>
+<circle cx="1250" cy="580" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1250" cy="650" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1250" cy="720" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1250" cy="790" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1250" cy="860" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<rect x="1472" y="552" width="56" height="336" rx="20" fill="#fff3c4" stroke="#8a6d00" stroke-width="3"/>
+<circle cx="1500" cy="580" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1500" cy="650" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1500" cy="720" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1500" cy="790" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<circle cx="1500" cy="860" r="7" fill="#fff" stroke="#b5b5b5" stroke-width="3"/>
+<path d="M250 650L500 650" stroke="#555" stroke-width="6"/>
+<rect x="315" y="622" width="120" height="56" rx="14" fill="#fff3c4" stroke="#111111" stroke-width="4"/>
+<path d="M500 720L750 720" stroke="#555" stroke-width="6"/>
+<rect x="565" y="692" width="120" height="56" rx="14" fill="#fff3c4" stroke="#111111" stroke-width="4"/>
+<path d="M750 650L1000 650" stroke="#555" stroke-width="6"/>
+<rect x="815" y="622" width="120" height="56" rx="14" fill="#fff3c4" stroke="#111111" stroke-width="4"/>
+<path d="M1000 720L1250 720" stroke="#555" stroke-width="6"/>
+<rect x="1065" y="692" width="120" height="56" rx="14" fill="#fff3c4" stroke="#111111" stroke-width="4"/>
+<path d="M1250 650L1500 650" stroke="#555" stroke-width="6"/>
+<rect x="1315" y="622" width="120" height="56" rx="14" fill="#fff3c4" stroke="#111111" stroke-width="4"/>
+<rect x="1120" y="1090" width="510" height="200" rx="10" fill="#eaf2fb" stroke="#111111" stroke-width="4"/>
+<rect x="60" y="1180" width="760" height="56" rx="0" fill="#fff3c4" stroke="#111111" stroke-width="4"/>
+<rect x="60" y="1236" width="760" height="56" rx="0" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+<rect x="60" y="1292" width="760" height="56" rx="0" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+<rect x="60" y="1348" width="760" height="56" rx="0" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+<rect x="60" y="1404" width="760" height="56" rx="0" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+<rect x="60" y="1460" width="760" height="56" rx="0" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+<path d="M420 1180v336" stroke="#111111" stroke-width="4"/>
+<g fill="none" stroke-linejoin="round">
+<path d="M110 330L110 410L250 410L250 580" stroke="#d0021b" stroke-width="7"/>
+<path d="M1250 860L1250 1090" stroke="#2e7d32" stroke-width="7"/>
+<path d="M1500 860L1500 1090" stroke="#111111" stroke-width="7"/>
+</g>
+
+<text x="50" y="68" font-size="50" text-anchor="start" fill="#111111" font-weight="700">3. Battery reading (optional, do this last)</text>
+<text x="360" y="184" font-size="44" text-anchor="middle" fill="#111111" font-weight="700">LEFT L298N</text>
+<text x="380" y="228" font-size="30" text-anchor="middle" fill="#111111">this screw is 12 V lead-acid</text>
+<text x="380" y="266" font-size="30" text-anchor="middle" fill="#111111">battery +, after fuse and switch</text>
+<text x="110" y="304" font-size="34" text-anchor="middle" fill="#111111" font-weight="700">12V</text>
+<rect x="96" y="316" width="28" height="28" fill="#fff" stroke="#111111" stroke-width="5"/>
+<text x="735" y="180" font-size="30" text-anchor="start" fill="#111111" font-weight="700">For the 12 V lead-acid battery, config.h must say</text>
+<text x="735" y="220" font-size="30" text-anchor="start" fill="#111111">LEAD_ACID_12V = true   (2 x 18650, 7.4 V: false, same wiring)</text>
+<text x="735" y="268" font-size="30" text-anchor="start" fill="#111111" font-weight="700">Leaving this part out? config.h must say</text>
+<text x="735" y="308" font-size="30" text-anchor="start" fill="#111111">HAS_BATTERY_SENSE = false</text>
+<text x="270" y="534" font-size="30" text-anchor="start" fill="#111111" font-weight="700">ROW A</text>
+<text x="520" y="534" font-size="30" text-anchor="start" fill="#111111" font-weight="700">ROW B</text>
+<text x="770" y="534" font-size="30" text-anchor="start" fill="#111111" font-weight="700">ROW C</text>
+<text x="1020" y="534" font-size="30" text-anchor="start" fill="#111111" font-weight="700">ROW D</text>
+<text x="1270" y="534" font-size="30" text-anchor="start" fill="#111111" font-weight="700">ROW E</text>
+<text x="1520" y="534" font-size="30" text-anchor="start" fill="#111111" font-weight="700">ROW F</text>
+<circle cx="250" cy="650" r="11" fill="#111111"/>
+<circle cx="500" cy="650" r="11" fill="#111111"/>
+<text x="375.0" y="662.0" font-size="34" text-anchor="middle" fill="#111111" font-weight="700">10k</text>
+<circle cx="500" cy="720" r="11" fill="#111111"/>
+<circle cx="750" cy="720" r="11" fill="#111111"/>
+<text x="625.0" y="732.0" font-size="34" text-anchor="middle" fill="#111111" font-weight="700">10k</text>
+<circle cx="750" cy="650" r="11" fill="#111111"/>
+<circle cx="1000" cy="650" r="11" fill="#111111"/>
+<text x="875.0" y="662.0" font-size="34" text-anchor="middle" fill="#111111" font-weight="700">10k</text>
+<circle cx="1000" cy="720" r="11" fill="#111111"/>
+<circle cx="1250" cy="720" r="11" fill="#111111"/>
+<text x="1125.0" y="732.0" font-size="34" text-anchor="middle" fill="#111111" font-weight="700">10k</text>
+<circle cx="1250" cy="650" r="11" fill="#111111"/>
+<circle cx="1500" cy="650" r="11" fill="#111111"/>
+<text x="1375.0" y="662.0" font-size="34" text-anchor="middle" fill="#111111" font-weight="700">10k</text>
+<circle cx="250" cy="580" r="11" fill="#111111"/>
+<circle cx="1250" cy="860" r="11" fill="#111111"/>
+<circle cx="1500" cy="860" r="11" fill="#111111"/>
+<text x="280" y="421" font-size="30" text-anchor="start" fill="#111111" font-weight="700">battery + : one thin wire from the 12V screw to ROW A</text>
+<text x="1225" y="975" font-size="30" text-anchor="end" fill="#111111" font-weight="700">ROW E is the junction:</text>
+<text x="1225" y="1013" font-size="30" text-anchor="end" fill="#111111">about 1/5 of the battery voltage</text>
+<text x="1272" y="1056" font-size="30" text-anchor="start" fill="#111111" font-weight="700">to <tspan data-pin="PIN_BATTERY">D32</tspan></text>
+<text x="1522" y="1056" font-size="30" text-anchor="start" fill="#111111" font-weight="700">to GND</text>
+<circle cx="1250" cy="1090" r="11" fill="#fff" stroke="#111111" stroke-width="5"/>
+<circle cx="1500" cy="1090" r="11" fill="#fff" stroke="#111111" stroke-width="5"/>
+<text x="1250" y="1144" font-size="36" text-anchor="middle" fill="#111111" font-weight="700"><tspan data-pin="PIN_BATTERY">D32</tspan></text>
+<text x="1500" y="1144" font-size="36" text-anchor="middle" fill="#111111" font-weight="700">GND</text>
+<text x="1375" y="1206" font-size="50" text-anchor="middle" fill="#111111" font-weight="700">ESP32</text>
+<text x="1375" y="1254" font-size="30" text-anchor="middle" fill="#111111">GND can be the - rail</text>
+<text x="60" y="1110" font-size="36" text-anchor="start" fill="#111111" font-weight="700">Measure ROW E to GND first.</text>
+<text x="60" y="1154" font-size="30" text-anchor="start" fill="#111111">Only then plug the wire into <tspan data-pin="PIN_BATTERY">D32</tspan>.</text>
+<text x="85" y="1219" font-size="32" text-anchor="start" fill="#111111" font-weight="700">Battery reads</text>
+<text x="445" y="1219" font-size="32" text-anchor="start" fill="#111111" font-weight="700">ROW E should read</text>
+<text x="85" y="1275" font-size="32" text-anchor="start" fill="#111111">12.7 V (full)</text>
+<text x="445" y="1275" font-size="32" text-anchor="start" fill="#111111">about 2.5 V</text>
+<text x="85" y="1331" font-size="32" text-anchor="start" fill="#111111">12.0 V</text>
+<text x="445" y="1331" font-size="32" text-anchor="start" fill="#111111">about 2.4 V</text>
+<text x="85" y="1387" font-size="32" text-anchor="start" fill="#111111">11.7 V (low)</text>
+<text x="445" y="1387" font-size="32" text-anchor="start" fill="#111111">about 2.3 V</text>
+<text x="85" y="1443" font-size="32" text-anchor="start" fill="#111111">8.4 V (18650, full)</text>
+<text x="445" y="1443" font-size="32" text-anchor="start" fill="#111111">about 1.7 V</text>
+<text x="85" y="1499" font-size="32" text-anchor="start" fill="#111111">7.4 V (18650)</text>
+<text x="445" y="1499" font-size="32" text-anchor="start" fill="#111111">about 1.5 V</text>
+<text x="860" y="1360" font-size="36" text-anchor="start" fill="#d0021b" font-weight="700">ROW E above 3 V?</text>
+<text x="860" y="1404" font-size="30" text-anchor="start" fill="#111111">Do not connect <tspan data-pin="PIN_BATTERY">D32</tspan>. A resistor is wrong or missing.</text>
+<text x="860" y="1464" font-size="30" text-anchor="start" fill="#111111">All five resistors are the same: 10k.</text>
+<text x="860" y="1504" font-size="30" text-anchor="start" fill="#111111" font-weight="700">Use six empty rows, not the sensor or motor rows.</text>
+<text x="60" y="1590" font-size="30" text-anchor="start" fill="#111111" font-weight="700">Pin positions here are not the real ones. Go by the names printed on the boards.</text>
+</svg>

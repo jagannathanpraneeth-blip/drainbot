@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<!--NOTE-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drain Bot simulation</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--yellow:#f7b500;--ink:#1c1a15;--paper:#f3f0e8;--card:#fff;--line:#cfc8b8;--mute:#5f594c;--red:#c4161c;--green:#1d6b3a;--gap:10px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,p{margin:0}
+h2{font-size:15px}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;min-height:44px;padding:4px 10px;cursor:pointer;touch-action:manipulation}
+button:active{background:var(--yellow)}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible,iframe:focus-visible{outline:3px solid #1f5fd0;outline-offset:2px}
+
+.top{background:var(--yellow);padding:7px 14px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.top h1{font-size:22px;letter-spacing:-.01em}
+.top p{font-size:15px;flex:1 1 300px}
+.version{display:flex}
+.version button{border-radius:0;font-size:15px;padding:4px 14px}
+.version button:first-child{border-radius:10px 0 0 10px;border-right:0}
+.version button:last-child{border-radius:0 10px 10px 0}
+
+.page{display:grid;gap:var(--gap);padding:var(--gap)}
+.stage{display:flex;flex-direction:column;min-width:0;min-height:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--ink)}
+.scene{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.strip{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:10px 14px 10px 10px;color:#fff;position:relative}
+#play{background:var(--yellow);border-color:var(--yellow);font-size:20px;min-height:58px;padding:4px 22px;border-radius:9px}
+#play:active{background:#ffd04a}
+#play.running{background:#fff;border-color:#fff}
+#play:focus-visible{outline-offset:-6px}
+#caption{font-size:20px;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
+#progress{position:absolute;left:0;top:0;height:4px;width:0;background:var(--yellow)}
+
+.phone{justify-self:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.phone h2{font-size:14px;color:var(--mute);text-align:center}
+#fit{position:relative}
+#handset{position:absolute;left:0;top:0;width:380px;height:664px;padding:14px 10px 10px;background:var(--ink);border-radius:30px;transform-origin:0 0}
+#handset iframe{width:360px;height:640px;border:0;border-radius:20px;background:var(--paper);display:block}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.try .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}
+.try button{font-size:14px;line-height:1.2}
+.unplug{display:grid;grid-template-columns:auto repeat(4,1fr);gap:7px;align-items:center;margin-top:7px;font-size:14px;color:var(--mute)}
+.unplug button{padding:4px}
+
+.esp header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:99px;padding:3px 11px;font-size:14px;white-space:nowrap}
+.pill.off{background:var(--red)}
+.pill.go{background:var(--green)}
+table{width:100%;border-collapse:collapse;margin-top:5px;font-size:14px}
+th,td{text-align:left;padding:3px 8px 3px 0;font-weight:600;white-space:nowrap}
+thead th{color:var(--mute);font-size:13px;padding-bottom:0}
+td.power{width:44%}
+.bar{display:inline-block;vertical-align:middle;width:calc(100% - 128px);height:14px;border:2px solid var(--ink);border-radius:4px;overflow:hidden;background:#fff}
+.bar i{display:block;height:100%;width:0;background:var(--yellow)}
+.num{display:inline-block;width:36px;margin-left:7px;font-size:17px;font-variant-numeric:tabular-nums}
+.pin{display:inline-block;border-radius:6px;padding:2px 7px;margin-right:5px;background:#ebe6d9;color:var(--mute);font-variant-numeric:tabular-nums}
+.pin.high{background:var(--green);color:#fff}
+.reads{display:grid;grid-template-columns:repeat(5,auto);gap:4px 14px;margin:7px 0 0;padding-top:7px;border-top:1px solid var(--line)}
+.reads div{min-width:0}
+.reads dt{font-size:13px;color:var(--mute)}
+.reads dd{margin:0;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reads .bad{color:var(--red)}
+.reads .none{color:var(--mute);font-size:15px;line-height:1.6}
+
+/* Laptop: everything on one screen */
+@media (min-width:1000px) and (min-height:540px){
+  body{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+  .page{flex:1;min-height:0;grid-template-columns:minmax(0,38fr) minmax(0,62fr) auto;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage stage phone" "try esp phone"}
+  .stage{grid-area:stage}.phone{grid-area:phone;min-height:0;height:100%;justify-content:center}.try{grid-area:try}.esp{grid-area:esp}
+}
+/* Small laptop: make room for the pin table */
+@media (min-width:1000px) and (max-width:1199px) and (min-height:540px){
+  thead th:last-child,tbody td:last-child{display:none}
+  .pin{padding:2px 5px;margin-right:3px;font-size:13px}.bar{width:calc(100% - 116px)}.reads{gap:4px 10px}.reads dt{white-space:nowrap;font-size:12px}
+}
+@media (min-width:1500px) and (min-height:850px){
+  body{font-size:17px}#caption,#play{font-size:26px}.top h1{font-size:28px}.top p,.version button{font-size:18px}
+  .try button,.unplug,table,.pill{font-size:16px}h2{font-size:18px}.num,.reads dd{font-size:21px}.reads dt,thead th{font-size:15px}
+}
+/* Phone and tablet: one column, the scene stays on top while you use the controls */
+@media (max-width:999px),(max-height:539px){
+  .scene{flex:none;height:clamp(180px,30vh,420px)}
+  .page{padding-top:0}
+  .stage{margin:0 calc(-1*var(--gap));border-width:0 0 2px;border-radius:0}
+  .reads{grid-template-columns:repeat(3,auto)}
+}
+@media (max-width:999px) and (min-height:540px){.stage{position:sticky;top:0;z-index:2}}
+@media (max-width:560px){
+  .top{padding:7px 12px}.top h1{font-size:19px}.top p{font-size:14px;flex-basis:100%}
+  .version{width:100%}.version button{flex:1;font-size:14px;padding:4px 6px}
+  .strip{gap:10px;padding:8px 10px 8px 8px}
+  #play{font-size:16px;line-height:1.15;width:92px;padding:4px 6px}
+  #caption{font-size:15px;min-height:3.9em}
+  .try .grid{grid-template-columns:1fr 1fr}
+  .unplug{grid-template-columns:repeat(4,1fr)}.unplug span{grid-column:1/-1}.unplug button{font-size:13px}
+  table,tbody,tr,td,th{display:block}thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr auto;padding:5px 0;border-top:1px solid var(--line)}
+  td,th{padding:3px 0}td.power,td.pins{width:auto;grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>Drain Bot simulation</h1>
+ <p>This is a simulation, not the real robot. The yellow arm has its own remote.</p>
+ <div class="version" role="group" aria-label="Robot version">
+  <button data-version="prototype">Prototype: 1 sensor</button>
+  <button data-version="full">Full version: 4 sensors</button>
+ </div>
+</header>
+<main class="page">
+ <section class="stage" aria-label="The drain seen from above">
+  <div class="scene"><canvas id="scene" role="img" aria-label="The robot in a drain, seen from above. The wall is beside it. The text below says what is happening."></canvas></div>
+  <div class="strip"><i id="progress"></i>
+   <button id="play">Play the demo</button>
+   <p id="caption" role="status" aria-live="polite"></p>
+  </div>
+ </section>
+ <section class="phone" aria-label="Phone">
+  <h2>The robot's real phone page. Try it.</h2>
+  <div id="fit"><div id="handset"><iframe id="phone" title="Drain Bot phone control page"></iframe></div></div>
+ </section>
+ <section class="card try" aria-label="Try things">
+  <h2>Try things</h2>
+  <div class="grid">
+   <button id="box" aria-pressed="false">Put a box in front</button>
+   <button id="scoop">Scoop with the arm</button>
+   <button id="empty">Empty the container</button>
+   <button id="battery" aria-pressed="false">Low battery</button>
+   <button id="range" aria-pressed="false">Phone out of range</button>
+   <button id="restart">Restart</button>
+  </div>
+  <div class="unplug" role="group" aria-label="Unplug a sensor"><span>Unplug a sensor</span>
+   <button data-sensor="0" aria-pressed="false">Front</button>
+   <button data-sensor="1" aria-pressed="false">Side front</button>
+   <button data-sensor="2" aria-pressed="false">Side rear</button>
+   <button data-sensor="3" aria-pressed="false">Container</button>
+  </div>
+ </section>
+ <section class="card esp" aria-label="Inside the ESP32">
+  <header><h2>Inside the ESP32</h2><span><span class="pill" id="mode">Manual</span> <span class="pill" id="link">Phone connected</span></span></header>
+  <table>
+   <thead><tr><th scope="col">Motors</th><th scope="col">EN pin and power, 0 to 255</th><th scope="col">Direction pins</th><th scope="col">Result</th></tr></thead>
+   <tbody id="motors"></tbody>
+  </table>
+  <dl class="reads" id="reads"></dl>
+ </section>
+</main>
+<noscript>This simulation needs JavaScript.</noscript>
+
+<script type="application/json" id="config">/*CONFIG*/</script>
+<script type="application/json" id="phone-page">/*PHONE_PAGE*/</script>
+
+<!-- This small script goes inside the phone page. It answers fetch('/api?...') from the
+     simulated robot in place of Wi-Fi, and lets the demo press the page's own buttons. -->
+<script type="text/plain" id="phone-link">
+(() => {
+  const waiting = new Map(), pressed = new Map();
+  let id = 0, demo = false;
+  window.fetch = (url, options = {}) => new Promise((resolve, reject) => {
+    const n = ++id;
+    waiting.set(n, resolve);
+    if (options.signal) options.signal.addEventListener('abort', () => { waiting.delete(n); reject(new DOMException('No answer', 'AbortError')); });
+    parent.postMessage({ drainbot: 'api', id: n, query: String(url).split('?')[1] || '' }, '*');
+  });
+  const key = (el, type, name) => el.dispatchEvent(new KeyboardEvent(type, { key: name, bubbles: true, cancelable: true }));
+  const release = b => { clearTimeout(pressed.get(b)); pressed.delete(b); if (b.classList.contains('on')) key(b, 'keyup', 'Enter'); };
+  const releaseAll = () => [...pressed.keys()].forEach(release);
+  const ring = (el, calm) => el.animate(calm ? [{ boxShadow: '0 0 0 6px #1f5fd0' }, { boxShadow: '0 0 0 6px #1f5fd0' }]
+    : [{ boxShadow: '0 0 0 0 #1f5fd0' }, { boxShadow: '0 0 0 9px #1f5fd0' }, { boxShadow: '0 0 0 16px #1f5fd000' }], 700);
+  addEventListener('message', e => {
+    if (e.source !== parent || !e.data) return;
+    const m = e.data;
+    if (m.drainbot === 'answer') { const ok = waiting.get(m.id); waiting.delete(m.id); if (ok) ok(new Response(m.body)); }
+    else if (m.drainbot === 'demo') { demo = m.on; if (!demo) releaseAll(); }
+    else if (m.drainbot === 'key') key(document.body, m.down ? 'keydown' : 'keyup', m.key);
+    else if (m.drainbot === 'stop') document.getElementById('stop').click();
+    else if (!demo) return;                                 // the person took over
+    else if (m.drainbot === 'hold') {
+      const b = document.querySelector('[data-k="d"][data-v="' + m.dir + '"]');
+      if (!b.classList.contains('on')) { key(b, 'keydown', 'Enter'); ring(b, m.calm); }
+      clearTimeout(pressed.get(b)); pressed.set(b, setTimeout(release, 600, b));   // let go if the demo goes quiet
+    }
+    else if (m.drainbot === 'release') releaseAll();
+    else if (m.drainbot === 'tap') { const b = document.getElementById(m.button); ring(b, m.calm); b.click(); }
+    else if (m.drainbot === 'speed') { const s = document.getElementById('spd'); s.value = m.value; s.dispatchEvent(new Event('input')); }
+  });
+  for (const type of ['pointerdown', 'keydown']) addEventListener(type, e => {
+    if (!e.isTrusted || e.key === 'Tab') return;
+    if (demo) { demo = false; releaseAll(); }
+    parent.postMessage({ drainbot: 'person' }, '*');
+  }, true);
+})();
+</script>
+
+<script>
+/*BRAIN*/
+</script>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const all = query => [...document.querySelectorAll(query)];
+const CONFIG = JSON.parse($("config").textContent);         // config.h, exactly as it is now
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NO_ECHO = -1, FAULT = -2;
+const SIDE = CONFIG.WALL_ON_RIGHT ? 1 : -1;                 // the drain is mirrored if the sensors face left
+const LOW_VOLTS = CONFIG.CELL_LOW_V * CONFIG.BATTERY_CELLS; // same numbers as tests/world.h
+const HEALTHY_VOLTS = LOW_VOLTS + 1.0, FLAT_VOLTS = LOW_VOLTS - 0.4;
+
+// ---------- Two versions of the robot. Only these two settings differ.
+const VERSIONS = {
+  prototype: { HAS_WALL_SENSORS: false, HAS_BIN_SENSOR: false },
+  full: { HAS_WALL_SENSORS: true, HAS_BIN_SENSOR: true },
+};
+let version, C, Brain, FITTED;
+function choose(name) {
+  version = name;
+  C = { ...CONFIG, ...VERSIONS[name] };
+  Brain = makeDrainBrain(C);
+  FITTED = [C.HAS_FRONT_SENSOR, C.HAS_WALL_SENSORS, C.HAS_WALL_SENSORS, C.HAS_BIN_SENSOR];
+}
+choose(CONFIG.HAS_WALL_SENSORS && CONFIG.HAS_BIN_SENSOR ? "full" : "prototype");
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// ---------- The drain, in cm. Same wall, bend and end box as tests/sim.cpp, plus the far side and two grates.
+const WALL = [[-100, -24], [160, -24], [460, -197]], WIDTH = 70;
+const END_BOX = [[420, -200], [440, -140]];
+const mirror = pts => pts.map(([x, y]) => [x, y * SIDE]);
+
+// Moves a line sideways by d cm and keeps its corner sharp.
+function offset(pts, d) {
+  const dir = pts.slice(1).map((p, i) => { const x = p[0] - pts[i][0], y = p[1] - pts[i][1], l = Math.hypot(x, y); return [x / l, y / l]; });
+  return pts.map(([x, y], i) => {
+    const a = dir[Math.max(0, i - 1)], b = dir[Math.min(dir.length - 1, i)];
+    const k = d / (1 + a[0] * b[0] + a[1] * b[1]);
+    return [x - (a[1] + b[1]) * k, y + (a[0] + b[0]) * k];
+  });
+}
+const FAR_SIDE = offset(WALL, WIDTH);
+const lines = pts => pts.slice(1).map((p, i) => [...pts[i], ...p]);
+const FIXED = [...lines(mirror(WALL)), ...lines(mirror(END_BOX)), ...lines(mirror(FAR_SIDE)),
+  ...lines(mirror([WALL[0], FAR_SIDE[0]])), ...lines(mirror([WALL[2], FAR_SIDE[2]]))];
+
+const SCOOP_CM = (CONFIG.BIN_EMPTY_CM - CONFIG.BIN_FULL_CM) * 0.35;   // one scoop, as in tests/sim.cpp
+const ARM_BASE = 3, BIN_CENTRE = -6.7;                      // on the car, cm forward of its middle
+const FOLDED = { yaw: 0, reach: 4.5, lift: 0.3, grip: 1 };
+
+function wastePiles() {                                      // [cm along the wall, cm away from it, size, scoops]
+  const list = [[108, 53, 8.5, 4], [52, 55, 4.5, 2], [150, 56, 5, 2], [186, 50, 4, 1], [222, 55, 5.5, 2], [284, 52, 5, 2], [322, 56, 6, 2],
+    [362, 50, 4, 1], [398, 55, 5.5, 2], [440, 50, 5, 2], [474, 55, 6, 2], [508, 52, 4.5, 2], [540, 54, 5, 2]];
+  return list.map(([along, away, r, scoops], n) => {
+    const i = along < 260 ? 0 : 1, [p, q] = offset(WALL, away).slice(i, i + 2), k = (i ? along - 260 : along) / Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return { x: p[0] + (q[0] - p[0]) * k, y: (p[1] + (q[1] - p[1]) * k) * SIDE, r, scoops, left: scoops, n };
+  });
+}
+
+// ---------- Robot and world. The physics is tests/world.h.
+let now, brain, world, arm, piles;
+function reset() {
+  now = 0;
+  brain = new Brain.RobotBrain();
+  world = { x: -68, y: 0, th: 0, binLevelCm: C.BIN_EMPTY_CM, volts: HEALTHY_VOLTS, minClear: 999, nextPing: 0, turn: 0, nextBat: 0,
+    box: null, unplugged: [false, false, false, false], outOfRange: false, touching: false, rolled: [0, 0] };
+  arm = { ...FOLDED, carry: false, queue: [], t: 0, from: null };
+  piles = wastePiles();
+}
+const place = (fx, fy) => { const c = Math.cos(world.th), s = Math.sin(world.th); return [world.x + fx * c - fy * s, world.y + fx * s + fy * c]; };
+const segments = () => world.box ? FIXED.concat(lines([...world.box, world.box[0]])) : FIXED;
+const boxAhead = cm => { world.box = [[cm, 10], [cm, -10], [cm + 14, -10], [cm + 14, 10]].map(p => place(...p)); };
+
+function ray(ox, oy, a) {
+  let best = 1e9; const dx = Math.cos(a), dy = Math.sin(a);
+  for (const [x1, y1, x2, y2] of segments()) {
+    const ex = x2 - x1, ey = y2 - y1, d = dx * ey - dy * ex;
+    if (Math.abs(d) < 1e-9) continue;
+    const t = ((x1 - ox) * ey - (y1 - oy) * ex) / d, u = ((x1 - ox) * dy - (y1 - oy) * dx) / d;
+    if (t > 0 && u >= 0 && u <= 1 && t < best) best = t;
+  }
+  return best;
+}
+// Front, side front, side rear: where each sensor sits and which way it looks.
+const SENSORS = [[12, 0, 0], [10, -9 * SIDE, -Math.PI / 2 * SIDE], [-10, -9 * SIDE, -Math.PI / 2 * SIDE]];
+function measure(i) { const [fx, fy, look] = SENSORS[i], [ox, oy] = place(fx, fy); return ray(ox, oy, world.th + look); }
+function sense(i) { const d = measure(i); return d > 135 ? NO_ECHO : Math.trunc(d); }
+
+const CORNERS = [[12, 9], [12, -9], [-12, -9], [-12, 9]];
+function clearance() {
+  let best = 999;
+  for (const [fx, fy] of CORNERS) { const [cx, cy] = place(fx, fy);
+    for (const [x1, y1, x2, y2] of segments()) {
+      const ex = x2 - x1, ey = y2 - y1, t = clamp(((cx - x1) * ex + (cy - y1) * ey) / (ex * ex + ey * ey), 0, 1);
+      best = Math.min(best, Math.hypot(cx - x1 - t * ex, cy - y1 - t * ey));
+    } }
+  return best;
+}
+// tests/world.h only measures how close it came. Here the car must not drive through a wall.
+function hitsSomething() {
+  const c = CORNERS.map(p => place(...p)), side = (ax, ay, bx, by, px, py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax) > 0;
+  return segments().some(([x1, y1, x2, y2]) => c.some(([ax, ay], i) => { const [bx, by] = c[(i + 1) % 4];
+    return side(ax, ay, bx, by, x1, y1) !== side(ax, ay, bx, by, x2, y2) && side(x1, y1, x2, y2, ax, ay) !== side(x1, y1, x2, y2, bx, by); }));
+}
+function wheel(p) {                                          // cm per second for a motor power, a guess until the real car is timed
+  const v = Math.abs(p) / 255 * ((C.LEAD_ACID_12V ? 12.7 : 7.4) - 2.0) - 1.5, s = v <= 0 ? 0 : v * 11.5;
+  return p < 0 ? -s : s;
+}
+
+function step() {                                            // 10 ms
+  brain.tick(now);
+  const dt = 0.01, l = wheel(brain.leftPower), r = wheel(brain.rightPower), before = [world.x, world.y, world.th];
+  world.th += (r - l) / (16 * 1.5) * dt;
+  world.x += (l + r) / 2 * Math.cos(world.th) * dt;
+  world.y += (l + r) / 2 * Math.sin(world.th) * dt;
+  world.touching = (l || r) !== 0 && hitsSomething();
+  if (world.touching) [world.x, world.y, world.th] = before;
+  world.rolled[0] += l * dt; world.rolled[1] += r * dt;
+  world.minClear = Math.min(world.minClear, clearance());
+
+  if (now >= world.nextPing) {                               // same order and timing as DrainBot.ino
+    world.nextPing = now + 35;
+    const t = world.turn, which = t % 2 === 0 ? 0 : (t === 1 ? 1 : (t === 3 ? 2 : 3));
+    const filter = [brain.front, brain.wallFront, brain.wallRear, brain.bin][which];
+    if (FITTED[which]) filter.add(world.unplugged[which] ? FAULT : (which === 3 ? Math.trunc(world.binLevelCm) : sense(which)));
+    world.turn = (t + 1) % 6;
+  }
+  if (C.HAS_BATTERY_SENSE && now >= world.nextBat) { world.nextBat = now + 200; brain.setBattery(Math.fround(world.volts), now); }
+  moveArm(dt);
+  now += 10;
+}
+
+// ---------- The arm. A second person moves it, so the brain knows nothing about it.
+const ease = t => t * t * (3 - 2 * t);
+function moveArm(dt) {
+  const job = arm.queue[0];
+  if (!job) return;
+  if (!arm.from) { arm.from = { yaw: arm.yaw, reach: arm.reach, lift: arm.lift, grip: arm.grip }; arm.t = 0; }
+  arm.t = Math.min(1, arm.t + dt / job.secs);
+  const to = job.to(), k = ease(arm.t);
+  for (const n in arm.from) if (n in to) arm[n] = arm.from[n] + (to[n] - arm.from[n]) * k;
+  if (arm.t === 1) { arm.queue.shift(); arm.from = null; if (job.done) job.done(); }
+}
+function toPile(p) {                                         // direction and distance from the arm's base
+  const [bx, by] = place(ARM_BASE, 0), a = Math.atan2(p.y - by, p.x - bx) - world.th;
+  return { yaw: Math.atan2(Math.sin(a), Math.cos(a)), reach: Math.hypot(p.x - bx, p.y - by) };
+}
+function fold() { arm.queue.push({ to: () => FOLDED, secs: 1.2 }); }
+function scoop(thenFold) {                                   // returns why not, or "" if the arm started
+  if (arm.queue.length) return "The arm is still moving.";
+  if (world.binLevelCm < C.BIN_FULL_CM) return "The container is full. Empty it first.";
+  const near = piles.filter(p => p.left > 0).map(p => ({ p, ...toPile(p) })).filter(t => t.reach > 11 && t.reach < 40).sort((a, b) => a.reach - b.reach)[0];
+  if (!near) return "No waste within reach. Drive closer to a brown pile.";
+  const p = near.p, turn = Math.sign(near.yaw) || 1;
+  const down = grip => () => { const a = toPile(p); return { yaw: a.yaw, reach: clamp(a.reach - 1, 10, 40), lift: 0, grip }; };
+  arm.queue.push(
+    { to: () => ({ yaw: toPile(p).yaw, reach: 18, lift: 1, grip: 0 }), secs: 1.0 },
+    { to: down(0), secs: 0.9 },
+    { to: down(1), secs: 0.5, done: () => { if (toPile(p).reach < 42) { arm.carry = true; p.left--; } } },
+    { to: () => ({ reach: 17, lift: 1, grip: 1 }), secs: 0.8 },
+    { to: () => ({ yaw: turn * Math.PI, reach: ARM_BASE - BIN_CENTRE, lift: 1, grip: 1 }), secs: 1.2 },
+    { to: () => ({ grip: 0 }), secs: 0.5, done: () => { if (arm.carry) world.binLevelCm = Math.max(3, world.binLevelCm - SCOOP_CM); arm.carry = false; } },
+    { to: () => ({ yaw: turn * 1.7, reach: 14, lift: 1, grip: 0.7 }), secs: 0.8 });
+  if (thenFold) fold();
+  return "";
+}
+
+// ---------- The phone: the real page from page.h inside an iframe
+const phone = {
+  frame: $("phone"),
+  want: null,
+  load() {
+    const page = JSON.parse($("phone-page").textContent);
+    this.frame.srcdoc = page.replace("<head>", () => "<head><script>" + $("phone-link").textContent + "<\/script>");
+  },
+  send(kind, more) { this.frame.contentWindow.postMessage({ drainbot: kind, calm, ...more }, "*"); },
+  hold(dir) { this.want = dir; this.send("hold", { dir }); },
+  release() { this.want = null; this.send("release"); },
+  tap(button) { this.want = null; this.send("tap", { button }); },
+};
+const TAKEN_OVER = "You have control now. Press Play the demo to start again.";
+addEventListener("message", e => {
+  if (e.source !== phone.frame.contentWindow || !e.data) return;
+  if (e.data.drainbot === "api") {
+    if (world.outOfRange) return;                            // no answer, exactly like lost Wi-Fi
+    brain.command(e.data.query, now);
+    phone.send("answer", { id: e.data.id, body: brain.statusJson() });
+  } else if (e.data.drainbot === "person" && demo) endDemo(TAKEN_OVER);
+});
+// Arrow keys and Escape work even when the phone is not selected.
+const keysDown = new Set(), laptop = matchMedia("(min-width:1000px) and (min-height:540px)");
+addEventListener("keydown", e => {
+  if (e.key === "Escape" || (laptop.matches && /^Arrow(Up|Down|Left|Right)$/.test(e.key))) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (demo) endDemo(TAKEN_OVER);
+    keysDown.add(e.key); phone.send("key", { key: e.key, down: true });
+  }
+});
+const keyUp = k => { if (keysDown.delete(k)) phone.send("key", { key: k, down: false }); };
+addEventListener("keyup", e => keyUp(e.key));
+addEventListener("blur", () => [...keysDown].forEach(keyUp));
+
+// ---------- The demo: one story for each version, one caption per step
+let demo = null, progress = 0;
+const say = text => { if ($("caption").textContent !== text) $("caption").textContent = text; };
+const idle = () => version === "full" ? "This is the planned next version, with 4 sensors. Press Play the demo, or drive it yourself with the phone."
+  : "Press Play the demo, or drive the robot yourself with the phone.";
+function* wait(ms) { for (let t = 0; t < ms; t += 10) yield; }
+function* until(test, limit = 45000) { for (let t = 0; !test(); t += 10) { if (t > limit) throw new Error("step took too long"); yield; } }
+const armStill = () => !arm.queue.length;
+
+function captions(total) { let n = 0; return text => { progress = ++n / total; say(text); }; }
+function* phoneReady() {                                     // wait for the page to answer, so the speed slider has its limits
+  yield* until(() => brain.linked(now) && now > 1200);
+  phone.send("demo", { on: true });
+  phone.send("speed", { value: C.SPEED_DEFAULT });
+}
+function* prototypeStory() {
+  const caption = captions(10);
+  caption("One person drives the robot to the waste. They hold an arrow on the phone.");
+  yield* phoneReady();
+  yield* wait(2500);
+  phone.hold("F");
+  yield* until(() => world.x > -4);
+  phone.tap("stop");
+  caption("They press STOP. The motors stop at once.");
+  yield* wait(4500);
+  caption("A second person moves the yellow arm with its own remote. It lifts waste into the container.");
+  scoop(false);
+  yield* until(armStill);
+  caption("This prototype has no container sensor yet, so a person looks to see how full it is.");
+  scoop(false);
+  yield* until(armStill);
+  yield* wait(1500);
+  caption("They fold the arm before the robot drives on.");
+  fold();
+  yield* until(armStill);
+  yield* wait(1500);
+  caption("The first person drives on with the phone. This time there is a box in the way.");
+  boxAhead(154); syncButtons();
+  yield* wait(4000);
+  phone.hold("F");
+  yield* until(() => brain.blocked());
+  caption(`The front sensor sees the box at ${C.OBSTACLE_STOP_CM} cm. The robot stops by itself and the phone shows a red alert.`);
+  yield* wait(4500);
+  caption("The arrow is still held, but forward stays locked while the box is there.");
+  yield* wait(4000);
+  phone.release();
+  yield* wait(800);
+  caption("Reverse still works, so they can back away.");
+  yield* wait(2500);
+  const from = world.x;
+  phone.hold("B");
+  yield* until(() => world.x < from - 45);
+  phone.release();
+  yield* wait(2000);
+  caption("The STOP button works at any time. It cuts the motor power.");
+  yield* wait(1500);
+  phone.tap("stop");
+  yield* wait(4500);
+}
+function* fullStory() {
+  const caption = captions(11);
+  caption("This is the planned next version. It has 4 sensors, so it can follow a wall by itself.");
+  yield* phoneReady();
+  yield* wait(4000);
+  caption("One person drives the robot to the waste, then lets go of the arrow to stop.");
+  yield* wait(2000);
+  phone.hold("F");
+  yield* until(() => world.x > -4);
+  phone.release();
+  yield* wait(2500);
+  caption("A second person moves the yellow arm with its own remote. It lifts waste into the container.");
+  scoop(false);
+  yield* until(armStill);
+  caption("A sensor above the container measures how full it is. The phone shows the result.");
+  scoop(false);
+  yield* until(armStill);
+  yield* wait(1500);
+  caption("They fold the arm before the robot drives on.");
+  fold();
+  yield* until(armStill);
+  yield* wait(1500);
+  caption(`Tap Follow wall. Now the robot steers by itself and stays about ${C.WALL_TARGET_CM} cm from the wall.`);
+  yield* wait(2500);
+  phone.tap("auto");
+  yield* until(() => brain.mode() === "auto", 3000);
+  const gap = () => brain.wallFront.report() - brain.wallRear.report();
+  yield* until(() => world.x > 140 && gap() >= 4);
+  caption("The wall bends away. The side sensor at the front reads farther than the one at the back, so the robot turns.");
+  let straight = 0;                                          // how long both side sensors have agreed again
+  yield* until(() => { straight = Math.abs(gap()) <= 2 ? straight + 10 : 0; return straight > 1200 && Math.abs(world.th + SIDE * Math.PI / 6) < 0.15; });
+  caption("Both side sensors read about the same again. That means the wall is straight.");
+  yield* until(() => brain.front.report() > 0 && brain.front.report() < 60);
+  caption(`A box is ahead. At ${C.OBSTACLE_STOP_CM} cm the robot stops by itself and the phone shows a red alert.`);
+  yield* until(() => brain.mode() === "manual");
+  yield* wait(6500);
+  caption("The STOP button works at any time. It cuts the motor power.");
+  yield* wait(1500);
+  phone.tap("stop");
+  yield* wait(4500);
+}
+function startDemo() {
+  reset(); syncButtons();
+  demo = version === "full" ? fullStory() : prototypeStory(); progress = 0;
+  $("play").textContent = "Stop the demo"; $("play").classList.add("running");
+}
+function endDemo(text) {
+  demo = null; progress = 0;
+  phone.want = null; phone.send("demo", { on: false });
+  $("play").textContent = "Play the demo"; $("play").classList.remove("running");
+  say(text);
+}
+function runDemo() {
+  if (!demo) return;
+  if (phone.want && now % 200 === 0) phone.hold(phone.want);  // keep holding, even if a click elsewhere made the page let go
+  try { if (demo.next().done) endDemo("That was the demo. Now drive the robot yourself with the phone."); }
+  catch (e) { console.error(e); phone.send("stop"); endDemo("The demo stopped early. Press Play the demo to start again."); }
+}
+document.addEventListener("visibilitychange", () => {         // the phone page sends STOP when it is hidden
+  if (document.hidden && demo) endDemo("The demo stopped because this tab was hidden. Press Play the demo to start again.");
+});
+
+// ---------- Buttons
+function syncButtons() {
+  const toggle = (id, on, yes, no) => { $(id).setAttribute("aria-pressed", on); $(id).textContent = on ? yes : no; };
+  toggle("box", !!world.box, "Remove the box", "Put a box in front");
+  toggle("battery", world.volts < LOW_VOLTS, "Charge the battery", "Low battery");
+  toggle("range", world.outOfRange, "Phone back in range", "Phone out of range");
+  for (const b of all("[data-sensor]")) { b.setAttribute("aria-pressed", world.unplugged[b.dataset.sensor]); b.hidden = !FITTED[b.dataset.sensor]; }
+  for (const b of all("[data-version]")) b.setAttribute("aria-pressed", b.dataset.version === version);
+}
+function on(button, action) { button.addEventListener("click", () => { if (demo) endDemo(""); say(action()); syncButtons(); }); }
+$("play").addEventListener("click", () => {
+  if (!demo) return startDemo();
+  phone.send("stop"); endDemo("Demo stopped. Drive the robot yourself, or press Play the demo.");
+});
+for (const b of all("[data-version]")) on(b, () => { choose(b.dataset.version); reset(); phone.load(); return idle(); });
+on($("box"), () => {
+  if (world.box) { world.box = null; return "The box is gone. Forward works again."; }
+  boxAhead(40);
+  return `There is a box in front. Drive forward and the robot stops at ${C.OBSTACLE_STOP_CM} cm.`;
+});
+on($("scoop"), () => scoop(true) || "The second person moves the arm with its own remote. The ESP32 does not control it.");
+on($("empty"), () => { world.binLevelCm = C.BIN_EMPTY_CM; return "The container is empty again."; });
+on($("battery"), () => {
+  const low = world.volts >= LOW_VOLTS; world.volts = low ? FLAT_VOLTS : HEALTHY_VOLTS;
+  return low ? `The battery drops to ${FLAT_VOLTS.toFixed(1)} V. The alert waits a few seconds, so a short dip does not trigger it.` : "The battery is charged again.";
+});
+on($("range"), () => {
+  world.outOfRange = !world.outOfRange;
+  return world.outOfRange ? `The phone lost the Wi-Fi. After ${Brain.LINK_TIMEOUT_MS / 1000} seconds with no signal the robot stops.` : "The phone is connected again. The robot waits for a new command.";
+});
+on($("restart"), () => { reset(); return idle(); });
+for (const b of all("[data-sensor]")) on(b, () => {
+  const i = +b.dataset.sensor, off = world.unplugged[i] = !world.unplugged[i];
+  if (!off) return "The sensor is plugged in again.";
+  return i === 0 ? "The front sensor is unplugged. The phone warns that the obstacle stop is off."
+    : (i === 3 ? "The container sensor is unplugged. The phone shows check in place of the level." : "A side sensor is unplugged. Follow wall turns off and will not start.");
+});
+
+// ---------- "Inside the ESP32"
+const MOTORS = [["Left", () => brain.leftPower, CONFIG.INVERT_LEFT, CONFIG.PIN_ENA, CONFIG.PIN_IN1, CONFIG.PIN_IN2],
+  ["Right", () => brain.rightPower, CONFIG.INVERT_RIGHT, CONFIG.PIN_ENB, CONFIG.PIN_IN3, CONFIG.PIN_IN4]];
+$("motors").innerHTML = MOTORS.map(([name, , , en], i) => `<tr><th scope="row">${name}</th>
+  <td class="power"><span class="pin">GPIO ${en}</span><span class="bar"><i id="p${i}"></i></span><span class="num" id="n${i}">0</span></td>
+  <td class="pins"><span class="pin" id="a${i}"></span><span class="pin" id="b${i}"></span></td><td id="d${i}"></td></tr>`).join("");
+const READS = ["Front", "Side front", "Side rear", "Container", CONFIG.LEAD_ACID_12V ? "12 V lead-acid battery" : "7.4 V battery"];
+$("reads").innerHTML = READS.map((name, i) => `<div><dt>${name}</dt><dd id="r${i}"></dd></div>`).join("");
+const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+const distance = v => v === FAULT ? "no answer" : (v < 0 ? "clear" : v + " cm");
+function panel() {
+  MOTORS.forEach(([, power, invert, , a, b], i) => {
+    const p = power(), pins = invert ? -p : p;               // same as setSide() in DrainBot.ino
+    $("p" + i).style.width = Math.abs(p) / 2.55 + "%"; put("n" + i, String(Math.abs(p)));
+    put("a" + i, `GPIO ${a} ${pins > 0 ? "HIGH" : "LOW"}`); $("a" + i).classList.toggle("high", pins > 0);
+    put("b" + i, `GPIO ${b} ${pins < 0 ? "HIGH" : "LOW"}`); $("b" + i).classList.toggle("high", pins < 0);
+    put("d" + i, p > 0 ? "Forward" : (p < 0 ? "Backward" : "Stopped"));
+  });
+  const s = JSON.parse(brain.statusJson());
+  const read = (i, fitted, text, bad) => { put("r" + i, fitted ? text : "not fitted"); $("r" + i).className = !fitted ? "none" : (bad ? "bad" : ""); };
+  [s.f, s.wf, s.wr].forEach((v, i) => read(i, FITTED[i], distance(v), v === FAULT || (i === 0 && s.blk)));
+  read(3, FITTED[3], s.bin === FAULT ? "no answer" : (s.bin < 0 ? "waiting" : s.bin + "% full"), s.full || s.bin === FAULT);
+  read(4, C.HAS_BATTERY_SENSE, s.bat.toFixed(1) + " V", s.low);
+  put("mode", s.mode === "auto" ? (s.step ? "Follow wall, turning" : "Follow wall") : "Manual"); $("mode").className = "pill" + (s.mode === "auto" ? " go" : "");
+  const ok = brain.linked(now); put("link", ok ? "Phone connected" : "No phone"); $("link").className = "pill" + (ok ? "" : " off");
+  $("progress").style.width = progress * 100 + "%";
+}
+
+// ---------- Drawing
+const canvas = $("scene"), g = canvas.getContext("2d");
+const INK = "#1c1a15", YELLOW = "#f7b500", STONE = "#8d8470", FLOOR = "#ddd6c5", WASTE = "#7a5c34", RED = "#c4161c", PAPER = "#f3f0e8", CARTON = "#c79a5b", SONAR = "#2f6fb3";
+let W = 0, H = 0, view = { x: 0, y: 0, k: 1 };
+function resize() {
+  const box = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  W = box.width; H = box.height;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Fit the phone to the space it has.
+  const room = laptop.matches ? document.querySelector(".page").clientHeight - 48 : 545, k = clamp(room / 664, 0.6, 1.4);
+  $("fit").style.width = 380 * k + "px"; $("fit").style.height = 664 * k + "px"; $("handset").style.transform = `scale(${k})`;
+}
+const sx = x => W / 2 + (x - view.x) * view.k, sy = y => H / 2 - (y - view.y) * view.k;
+const path = (pts, close) => { g.beginPath(); pts.forEach(([x, y]) => g.lineTo(sx(x), sy(y))); if (close) g.closePath(); };
+const outline = (colour, width) => { g.strokeStyle = colour; g.lineWidth = width; g.stroke(); };
+const fillWith = colour => { g.fillStyle = colour; g.fill(); };
+
+function aimCamera() {
+  const tall = H < 260 ? 76 : 84, up = H < 260 ? 7 : 10;
+  view.k = H / tall;
+  const bend = ease(clamp((world.x - 120) / 90, 0, 1)) * -Math.PI / 6, ahead = Math.min(45, W / view.k * 0.16);
+  const half = W / view.k / 2;                               // do not show much beyond the ends of the drain
+  view.x = clamp(world.x + ahead * Math.cos(bend) - up * Math.sin(bend), Math.min(half - 108, 200), Math.max(505 - half, 200));
+  view.y = world.y + SIDE * (ahead * Math.sin(bend) + up * Math.cos(bend));
+}
+const NEAR = mirror(WALL), FAR = mirror(FAR_SIDE), FLOOR_SHAPE = [...NEAR, ...FAR.slice().reverse()];
+const BANDS = [mirror(offset(WALL, -6)), mirror(offset(WALL, WIDTH + 6))];
+function drawDrain() {
+  g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  path(FLOOR_SHAPE, true); fillWith(FLOOR);
+  for (const i of [0, 1]) {                                  // floor joints every 40 cm show how fast the robot moves
+    const [p, q] = [NEAR[i], NEAR[i + 1]], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const across = [-(q[1] - p[1]) / len * WIDTH * SIDE, (q[0] - p[0]) / len * WIDTH * SIDE];
+    for (let t = 20; t < len; t += 40) { const x = p[0] + (q[0] - p[0]) * t / len, y = p[1] + (q[1] - p[1]) * t / len;
+      path([[x, y], [x + across[0], y + across[1]]]); outline("#c9c0ab", 1.5); }
+  }
+  g.lineJoin = "miter";
+  for (const band of BANDS) { path(band); outline(STONE, 12 * view.k); }
+  for (const edge of [NEAR, FAR]) { path(edge); outline(INK, 2.5); }
+  g.setLineDash([1.2 * view.k, 3 * view.k]);                 // a grate at each end
+  for (const end of [0, 2]) { path([NEAR[end], FAR[end]]); outline(INK, 3 * view.k); }
+  g.setLineDash([]);
+}
+function drawPile(p) {
+  if (p.left <= 0) return;
+  const r = p.r * Math.sqrt(p.left / p.scoops);
+  g.beginPath();
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, w = r * (1 + 0.13 * Math.sin(3 * a + p.n) + 0.08 * Math.sin(5 * a + p.n * 2)); g.lineTo(sx(p.x + w * 1.15 * Math.cos(a)), sy(p.y + w * Math.sin(a))); }
+  g.closePath(); fillWith(WASTE); outline("#4d3a20", 2);
+  for (let i = 0; i < 5; i++) { const a = i * 2.4 + p.n; g.beginPath(); g.arc(sx(p.x + r * 0.55 * Math.cos(a)), sy(p.y + r * 0.5 * Math.sin(a)), r * 0.13 * view.k, 0, 7); fillWith("#a5834f"); }
+}
+function drawBox(c) {
+  path(c, true); fillWith(CARTON); outline(INK, 2.5);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  path([mid(c[0], c[3]), mid(c[1], c[2])]); outline(INK, 1.5);
+}
+const END_CRATE = (() => { const [a, b] = mirror(END_BOX), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), k = 18 * Math.sign(dy) / l;
+  return [a, b, [b[0] + dy * k, b[1] - dx * k], [a[0] + dy * k, a[1] - dx * k]]; })();
+
+// Draw in the car's own cm: x forward, y to its left.
+function local(draw) { const c = Math.cos(world.th) * view.k, s = Math.sin(world.th) * view.k; g.save(); g.transform(c, -s, -s, -c, sx(world.x), sy(world.y)); draw(); g.restore(); }
+function rect(x, y, w, h, r, colour, line = 0.5) { g.beginPath(); g.roundRect(x, y, w, h, r); fillWith(colour); if (line) outline(INK, line); }
+const dot = (x, y, r, colour, line) => { g.beginPath(); g.arc(x, y, r, 0, 7); fillWith(colour); if (line) outline(INK, line); };
+function drawCar() {
+  local(() => {
+    for (const y of [5.2, -9]) for (const x of [2.6, -11.4]) {      // four wheels with treads
+      rect(x, y, 8.8, 3.8, 0.9, "#26231d", 0.4);
+      g.beginPath();
+      for (let i = 0; i < 5; i++) { const at = ((i * 1.76 + world.rolled[y > 0 ? 0 : 1]) % 8.8 + 8.8) % 8.8; if (at > 0.5 && at < 8.3) { g.moveTo(x + at, y + 0.4); g.lineTo(x + at, y + 3.4); } }
+      outline("#857f71", 0.55);
+    }
+    rect(-11.6, -5.6, 23.2, 11.2, 1.2, "#cfccc4");                  // metal chassis
+    for (const x of [-10.3, 10]) for (const y of [-4.3, 4.3]) dot(x, y, 0.5, "#8f8b81");
+    rect(BIN_CENTRE - 4.3, -4.5, 8.6, 9, 0.8, "#fff");              // container, filling from the middle
+    const full = clamp((C.BIN_EMPTY_CM - world.binLevelCm) / (C.BIN_EMPTY_CM - C.BIN_FULL_CM), 0, 1), f = Math.sqrt(full);
+    if (full > 0) rect(BIN_CENTRE - 3.9 * f, -4.1 * f, 7.8 * f, 8.2 * f, 1.2, brain.full() ? RED : WASTE, 0);
+    if (FITTED[3]) rect(BIN_CENTRE - 1.9, SIDE > 0 ? 3.9 : -5.3, 3.8, 1.4, 0.4, SONAR, 0.35);   // the sensors that are fitted
+    if (FITTED[0]) rect(11, -2.6, 1.6, 5.2, 0.4, SONAR, 0.35);
+    if (FITTED[1]) for (const x of [10, -10]) rect(x - 1.9, SIDE > 0 ? -9.6 : 8.2, 3.8, 1.4, 0.4, SONAR, 0.35);
+  });
+}
+function drawArm() {
+  const r = arm.reach, bow = clamp((40 - r) / 40, 0, 1) * 5 * (arm.yaw < 0 ? 1 : -1), elbow = [r * 0.46, bow], wrist = [r * 0.84, bow * 0.25], open = 0.25 + (1 - arm.grip) * 0.75;
+  const links = () => { g.beginPath(); g.moveTo(0, 0); g.lineTo(...elbow); g.lineTo(...wrist); };
+  const pass = (shift, draw) => local(() => { g.translate(ARM_BASE + shift, -shift); g.rotate(arm.yaw); g.lineCap = g.lineJoin = "round"; draw(); });
+  pass(0.5 + arm.lift * 1.6, () => { links(); outline("rgba(28,26,21,.22)", 3); });   // the shadow moves away as the arm lifts
+  pass(0, () => {
+    dot(0, 0, 3.6, "#3a362d");
+    for (const s of [1, -1]) { g.beginPath(); g.moveTo(...wrist); g.quadraticCurveTo(wrist[0] + 2.2, wrist[1] + s * (1 + open * 2.6), wrist[0] + 4.6, wrist[1] + s * open * 1.8); outline(INK, 1.5); outline(YELLOW, 0.7); }
+    if (arm.carry) dot(wrist[0] + 3.4, wrist[1], 2.3, WASTE, 0.4);
+    links(); outline(INK, 3.4); outline(YELLOW, 2.4);
+    dot(0, 0, 1.9, YELLOW, 0.5); dot(...elbow, 1.2, INK); dot(...wrist, 1, INK);
+  });
+}
+const letterSize = () => clamp(H * 0.046, 13, 26);
+function tag(text, x, y, colour = INK, solid = false) {
+  const size = letterSize();
+  g.font = `700 ${size}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  const w = g.measureText(text).width + size * 0.8, h = size * 1.4;
+  x = clamp(x, w / 2 + 6, W - w / 2 - 6); y = clamp(y, h / 2 + 6, H - h / 2 - 6);
+  g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2.6); fillWith(solid ? colour : "#fff"); outline(colour, 1.5);
+  g.fillStyle = solid ? "#fff" : colour; g.fillText(text, x, y + size * 0.05);
+}
+function drawBeams(time) {                                   // returns the labels, so they can go on top of everything
+  const filters = [brain.front, brain.wallFront, brain.wallRear], labels = [];
+  SENSORS.forEach(([fx, fy, look], i) => {
+    if (!FITTED[i]) return;
+    const [ox, oy] = place(fx, fy), a = world.th + look, report = filters[i].report(), alarm = i === 0 && brain.blocked();
+    const seen = Math.min(measure(i), i ? 60 : 75), X = sx(ox), Y = sy(oy), wide = 0.13;
+    if (!world.unplugged[i]) {
+      const rgb = alarm ? "196,22,28" : "31,95,208";
+      g.beginPath(); g.moveTo(X, Y); g.arc(X, Y, seen * view.k, -a - wide, -a + wide); g.closePath(); fillWith(`rgba(${rgb},.18)`);
+      const shift = calm ? 0.5 : (time / 700 + i / 3) % 1;   // sound rings
+      for (let d = shift * 8; d < seen; d += 8) { g.beginPath(); g.arc(X, Y, d * view.k, -a - wide, -a + wide); outline(`rgba(${rgb},.75)`, 2); }
+    }
+    const mid = i ? Math.min(seen / 2, 14) : clamp(seen / 2, 12, 24);
+    labels.push([distance(report), sx(ox + mid * Math.cos(a)), sy(oy + mid * Math.sin(a)), report === FAULT || alarm ? RED : INK]);
+  });
+  return labels;
+}
+function drawMap() {                                         // the whole drain, small, in the corner
+  if (W < 620) return;
+  const w = clamp(W * 0.2, 150, 280), k = w / 660, h = 310 * k, x0 = W - w - 10, y0 = 10;
+  g.save(); g.beginPath(); g.roundRect(x0, y0, w, h, 8); fillWith(PAPER); outline(INK, 1.5); g.clip();
+  const mx = x => x0 + (x + 122) * k, my = y => y0 + h / 2 - (y + SIDE * 70) * k;
+  const trace = (pts, close) => { g.beginPath(); pts.forEach(([x, y]) => g.lineTo(mx(x), my(y))); if (close) g.closePath(); };
+  trace(FLOOR_SHAPE, true); fillWith(FLOOR);
+  trace(FAR); outline(STONE, 2);
+  trace(NEAR); outline(INK, 3.5);
+  for (const b of [END_CRATE, world.box]) if (b) { trace(b, true); fillWith(CARTON); outline(INK, 1); }
+  g.translate(mx(world.x), my(world.y)); g.rotate(-world.th); g.beginPath(); g.moveTo(9, 0); g.lineTo(-7, 6); g.lineTo(-7, -6); g.closePath(); fillWith(YELLOW); outline(INK, 1.5);
+  g.restore();
+}
+function draw(time) {
+  aimCamera();
+  drawDrain();
+  piles.forEach(drawPile);
+  drawBox(END_CRATE); if (world.box) drawBox(world.box);
+  const labels = drawBeams(time);
+  drawCar(); drawArm();
+  if (FITTED[3]) {
+    const [x, y] = place(BIN_CENTRE - 5, 16 * SIDE), pct = JSON.parse(brain.statusJson()).bin;
+    labels.push([(W < 620 ? "" : "Container ") + (pct === FAULT ? "no answer" : (pct < 0 ? "--" : pct + "%")), sx(x), sy(y), brain.full() || pct === FAULT ? RED : INK]);
+  }
+  labels.forEach(l => tag(...l));
+  drawMap();
+  if (arm.queue.length) tag("Second person's remote moves the arm", 0, 0, INK, true);
+  else if (version === "full") tag("Planned next version", 0, 0);
+  if (world.touching) tag("The robot is touching something", W / 2, H, RED, true);
+  else if (world.outOfRange) tag("Phone out of range", W / 2, H, RED, true);
+}
+
+// ---------- Main loop: the robot runs in 10 ms steps, the picture follows the screen
+let last = 0, owed = 0, nextPanel = 0;
+function frame(time) {
+  owed += Math.min(250, Math.max(0, time - last)); last = time;    // after a pause, carry on from where it was
+  while (owed >= 10) { owed -= 10; runDemo(); step(); }
+  draw(time);
+  if (time >= nextPanel) { nextPanel = time + 80; panel(); }
+  requestAnimationFrame(frame);
+}
+reset(); syncButtons(); say(idle()); phone.load();
+new ResizeObserver(resize).observe(document.querySelector(".scene")); addEventListener("resize", resize); resize();
+requestAnimationFrame(t => { last = t; frame(t); });
+</script>
+</body>
+</html>
