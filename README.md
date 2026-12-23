@@ -9,7 +9,9 @@ already here and runs in the simulation.
 
 ## Two simulations
 
-1. **Drain drive, works offline.** Download this project (green **Code** button, then
+**Open it now, on a phone or laptop: https://jagannathanpraneeth-blip.github.io/drainbot/**
+
+1. **Drain drive, works offline.** This is the one in the link. To use it without internet, download this project (green **Code** button, then
    **Download ZIP**), unzip it, and open [`simulation/index.html`](simulation/index.html).
    It runs in any browser with nothing to install.
 2. **Realistic 3D model, needs internet.** The same robot code on a simulated ESP32, with the

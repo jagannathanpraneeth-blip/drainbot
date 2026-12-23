@@ -24,5 +24,6 @@ python simulation/velxio/build.py --check
 - `secrets.h` is private and ignored by Git. Never put the password anywhere else.
 - If a pin changes in `config.h`, update the guide's pin table and rebuild the diagrams.
 - After a change in `DrainBot/`, rebuild both simulations. The Velxio `.bin` files must be compiled again by hand (see its README).
+- The web link serves the `gh-pages` branch, which holds a copy of `simulation/index.html` named `index.html`. Push a new copy there after a rebuild.
 - `brain.js` is a copy of `brain.h`. Change both, then run the parity test.
 - Do not write that something works on the robot until it has been tested on the robot.
