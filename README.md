@@ -22,7 +22,7 @@ already here and runs in the simulation.
 | Part | State |
 |---|---|
 | Robot code | Passes its tests on a PC. Builds and starts on a real ESP32 DevKit V1 |
-| Wi-Fi and phone page | The robot's Wi-Fi appears. The page works in the simulator |
+| Wi-Fi and phone page | A real phone joined the robot's Wi-Fi and opened the page (23 Dec 2026). Not yet used to drive the motors |
 | Motors, sensor, battery | **Not tested on the real robot yet** |
 | Following the wall, container alert | Next version. Works in simulation only |
 | Robotic arm | A ready-made arm with its own remote. The ESP32 does not control it |
