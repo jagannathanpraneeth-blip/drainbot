@@ -66,6 +66,7 @@ PINS = {
     "pro-battery-12v": {"+": (30, 6), "−": (66, 6)},
     "pro-fuse": {"1": (4, 14), "2": (100, 14)},
     "slide-switch": {"1": (6.5, 34), "2": (16, 34), "3": (25.5, 34)},
+    "led": {"A": (25, 42), "C": (15, 42)},
     "pushbutton": {"1.l": (0, 13), "2.l": (0, 32), "1.r": (67, 13), "2.r": (67, 32)},
 }
 RED, BLACK, YELLOW, BLUE, PURPLE = "#e53935", "#111111", "#f1c40f", "#3498db", "#9b59b6"
@@ -108,7 +109,7 @@ def circuit(variant):
     # ---- motor battery, fuse, switch
     c.part("battery", "pro-battery-12v", 30, 600, voltage=12.6)
     c.part("fuse", "pro-fuse", 30, 520, rating=5)
-    c.part("power", "slide-switch", 176, 486, value=1)
+    c.part("power", "slide-switch", 176, 486, value=0)   # 0 = on: joins pins 1 and 2
     w("battery:+", "fuse:1", RED, (None, 580), (40, None))
     w("fuse:2", "power:2", RED, (150, None), (None, 552), (198, None))
 
@@ -167,6 +168,13 @@ def circuit(variant):
         w(s + ":TRIG", "esp32:" + trig, GREEN, (None, 270 + 9 * i), (944 - 8 * i, None), (None, c.at("esp32:" + trig)[3]))
         w(s + ":VCC", "esp32:VIN", RED, (None, 312), (1000, None), (None, 748), (748, None), (None, 677))
         w(s + ":GND", "esp32:GND2", BLACK, (None, 322), (990, None), (None, 664))
+
+    # ---- D2 light: the ESP32 board has this LED built in. It is on while the phone is connected.
+    c.part("led", "led", 930, 742, color="blue")
+    c.part("rLed", "resistor", 840, 800, value="220")
+    w("esp32:2", "led:A", BLUE, (970, None), (None, 812), (961, None))
+    w("led:C", "rLed:2", BLACK, (None, 811.7))
+    w("rLed:1", "esp32:GND", BLACK, (834, None), (None, 700), (428, None), (None, 664))
 
     # ---- push buttons: they stand in for the phone page
     buttons = (("btnForward", "19", "Forward", "green"), ("btnBack", "18", "Back", "green"), ("btnLeft", "5", "Left", "green"),

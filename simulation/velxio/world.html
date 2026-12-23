@@ -21,23 +21,24 @@
   #state{font-size:20px;font-weight:600;line-height:1.25;margin-top:2px}
   #state.warn{color:var(--yellow)}
   #view{right:12px;top:12px;padding:5px;display:flex;gap:4px}
-  #data{right:12px;bottom:12px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:3px 16px;font-variant-numeric:tabular-nums}
+  #bar{position:fixed;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:flex-end;pointer-events:none}
+  #bar .panel{position:static;pointer-events:auto}
+  #data{margin-left:auto;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:3px 16px;font-variant-numeric:tabular-nums;white-space:nowrap}
   #data span{color:var(--dim)} #data b{font-weight:600;text-align:right}
-  #pad{left:12px;bottom:12px;padding:10px;display:grid;grid-template-columns:repeat(3,54px) 116px;grid-auto-rows:46px;gap:6px}
-  #pad small,#extra small{color:var(--dim)}
-  #pad small{grid-column:1/-1;align-self:end;line-height:1.2}
-  #pad{grid-template-rows:auto}
-  button{font:inherit;font-weight:600;color:var(--ink);background:#2b3033;border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer;touch-action:none;user-select:none}
+  #pad{--k:54px;padding:10px;display:grid;grid-template-columns:repeat(3,var(--k)) calc(var(--k)*2.1);grid-auto-rows:calc(var(--k)*.85);grid-template-rows:auto;gap:6px}
+  #pad small{color:var(--dim);grid-column:1/-1}
+  #extra{padding:8px;display:grid;gap:6px}
+  button{font:inherit;font-weight:600;color:var(--ink);background:#2b3033;border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer;touch-action:none;user-select:none;white-space:nowrap}
   button:hover{background:#373d41} button:focus-visible{outline:2px solid var(--yellow);outline-offset:1px}
   button.on{background:var(--yellow);color:#17191a}
   button svg{width:20px;height:20px;fill:currentColor;display:block;margin:auto}
-  #stop{background:var(--red);grid-column:4;font-size:17px} #stop:hover{background:#f04a40} #stop.on{background:#fff;color:var(--red)}
+  #pad button{padding:0}
+  #stop{background:var(--red);grid-column:4;font-size:1.2em} #stop:hover{background:#f04a40} #stop.on{background:#fff;color:var(--red)}
   #follow{grid-column:4} #follow.on{background:var(--green);color:#fff}
-  #extra{left:12px;bottom:206px;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
   #fail{inset:0;margin:auto;width:min(420px,90%);height:max-content;padding:18px;border-radius:10px}
   [hidden]{display:none!important}
-  @media (max-width:560px){#data{bottom:auto;top:96px;padding:7px 10px;font-size:12px;gap:1px 10px} #state{font-size:16px} #view{top:auto;bottom:258px} #extra{bottom:206px}}
-  @media (max-height:520px){#extra{bottom:12px;left:330px}}
+  @media (max-width:800px),(max-height:480px){body{font-size:12px} #pad{--k:40px;padding:7px} #data{padding:7px 10px;gap:1px 10px} #state{font-size:15px} #top{left:8px;top:8px;padding:7px 11px;max-width:calc(100% - 296px)} #view{right:8px;top:8px} button{padding:4px 8px} #bar{gap:6px;left:8px;right:8px;bottom:8px}}
+  @media (max-width:570px){#top{max-width:none;right:8px} #view,#data,#pad small{display:none} #bar{flex-direction:column-reverse;align-items:flex-start} #extra{display:flex;padding:6px} #extra button{padding:4px 6px;font-size:11px}}   /* tiny: only what is needed to drive */
 </style>
 <script type="importmap">{"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -45,20 +46,29 @@
 </head>
 <body>
 <div id="top" class="panel"><h1 id="name">Drain Bot</h1><div id="state" role="status">Loading the 3D world</div></div>
-<div id="view" class="panel"><button data-cam="follow" class="on">Follow</button><button data-cam="side">Whole drain</button><button data-cam="top">Top</button></div>
-<div id="extra" class="panel">
-  <button id="scoop" title="The arm has its own remote. It is not wired to the ESP32.">Arm remote: scoop</button>
-  <button id="box">Put a box ahead</button>
-  <button id="again">Back to start</button>
-</div>
+<div id="view" class="panel"><button data-cam="follow" class="on">Follow</button><button data-cam="side">Whole drain</button><button data-cam="top">Top</button><button id="light" title="Simpler picture, so a slow computer has more time for the ESP32">Light</button></div>
+<div id="bar">
 <div id="pad" class="panel" aria-label="Phone buttons">
   <small>Phone buttons (keys: arrows, Space = STOP)</small>
   <i></i><button data-part="btnForward" data-key="ArrowUp" aria-label="Forward"><svg viewBox="0 0 20 20"><path d="M10 4l7 11H3z"/></svg></button><i></i><button id="stop" data-part="btnStop" data-key=" ">STOP</button>
   <button data-part="btnLeft" data-key="ArrowLeft" aria-label="Left"><svg viewBox="0 0 20 20"><path d="M4 10l11-7v14z"/></svg></button><button data-part="btnBack" data-key="ArrowDown" aria-label="Back"><svg viewBox="0 0 20 20"><path d="M10 16L3 5h14z"/></svg></button><button data-part="btnRight" data-key="ArrowRight" aria-label="Right"><svg viewBox="0 0 20 20"><path d="M16 10L5 17V3z"/></svg></button><button id="follow" data-part="btnFollow" data-key="w">Follow wall</button>
 </div>
+<div id="extra" class="panel">
+  <button id="scoop" title="The arm has its own remote. It is not wired to the ESP32.">Arm remote: scoop</button>
+  <button id="box">Put a box ahead</button>
+  <button id="again">Back to start</button>
+</div>
 <div id="data" class="panel"></div>
+</div>
 <div id="fail" class="panel" hidden></div>
 
+<script>
+setTimeout(() => {
+  if (typeof velxio !== 'undefined') return;
+  const f = document.getElementById('fail'); f.hidden = false; f.textContent = 'This file runs inside Velxio. See README.md.';
+  document.getElementById('state').textContent = 'Not running inside Velxio';
+}, 5000);
+</script>
 <script>
 /* ===== PHYSICS: no drawing in here. The numbers come from tests/world.h where it has them. ===== */
 const RAD = Math.PI / 180;
@@ -147,13 +157,15 @@ class Physics {
 <script type="module">
 const $ = id => document.getElementById(id);
 const fail = t => { $('fail').hidden = false; $('fail').textContent = t; $('state').textContent = 'The 3D world did not start'; };
-let THREE, OrbitControls, RoomEnvironment;
+let THREE, OrbitControls, RoomEnvironment, mergeGeometries;
 try {
   THREE = await import('three');
   ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  ({ mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'));
   ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
 } catch (e) { fail('The 3D library did not load. Check the internet connection, then press Reload above.'); throw e; }
 
+if (typeof velxio === 'undefined') await new Promise(() => {});   // opened by itself: the message above comes after 5 seconds
 const info = await velxio.ready();
 let has = new Set(info.parts.map(p => p.id));
 const FULL = has.has('sonarWallFront') && has.has('sonarWallRear'), BIN = has.has('sonarContainer');
@@ -163,23 +175,40 @@ $('follow').hidden = !has.has('btnFollow');
 
 /* ---------- renderer, light, camera ---------- */
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); }
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
 catch (e) { fail('This browser has no 3D graphics (WebGL). Try Chrome or Edge.'); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const SHARP = Math.min(devicePixelRatio, 1.5); let light = false; renderer.setPixelRatio(SHARP);
+renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#c9d1d3'); scene.fog = new THREE.Fog('#c9d1d3', 520, 1100);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.5;
 const camera = new THREE.PerspectiveCamera(38, 1, 2, 2500), orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true; orbit.maxPolarAngle = 86 * RAD; orbit.minDistance = 35; orbit.maxDistance = 900;
-const sun = new THREE.DirectionalLight('#fff3dd', 2.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.25;
+const sun = new THREE.DirectionalLight('#fff3dd', 2.9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.25;
 Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 20, far: 480 });
 scene.add(sun, sun.target, new THREE.HemisphereLight('#dfeaf0', '#6b5d4b', 0.75));
 
+let view = 'follow', dirty = 3, chosen = false;
 /* ---------- small helpers ---------- */
 let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-const mat = (color, rough = 0.6, metal = 0, more = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
+const made = {};                                           // the same material is made once, so shapes can be merged
+const mat = (color, rough = 0.6, metal = 0, more) => { const make = () => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more }); return more ? make() : made[[color, rough, metal]] ??= make(); };
+function bake(group, keep = []) {                          // join all still shapes of a group, one per material: far less work to draw
+  group.updateWorldMatrix(true, true); const back = group.matrixWorld.clone().invert(), sets = new Map(), old = [];
+  const visit = o => {
+    if (keep.includes(o)) return;
+    if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material)) {
+      const k = o.material.uuid + o.castShadow; if (!sets.has(k)) sets.set(k, { m: o.material, cast: o.castShadow, geo: [] });
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      for (const n in g.attributes) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
+      g.applyMatrix4(back.clone().multiply(o.matrixWorld)); sets.get(k).geo.push(g); old.push(o);
+    }
+    o.children.forEach(visit);
+  };
+  visit(group); old.forEach(o => o.removeFromParent());
+  for (const { m, cast, geo } of sets.values()) { const o = new THREE.Mesh(mergeGeometries(geo), m); o.castShadow = cast; o.receiveShadow = true; group.add(o); }
+}
 const mesh = (geo, m, x = 0, y = 0, z = 0, parent = null) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent?.add(o); return o; };
 const box = (w, h, d, m, x, y, z, parent) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent);
 const cyl = (r, h, m, x, y, z, parent, axis = 'y', r2 = r) => { const g = new THREE.CylinderGeometry(r, r2, h, 28); if (axis === 'x') g.rotateZ(Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2); return mesh(g, m, x, y, z, parent); };
@@ -214,7 +243,7 @@ slab(strip(-8, 0), 0, 24, mConcrete, mConcrete);           // the hard wall on t
 slab(strip(WIDTH, WIDTH + 7), 0, 6, mConcrete, mConcrete); // low kerb: the near side is cut away so people can see in
 slab(strip(WIDTH + 7, WIDTH + 26), -5, 5, mSoil, mGrass);
 const water = slab(strip(16, WIDTH - 14), 0.05, 0.35, null, null);
-water.material = new THREE.MeshPhysicalMaterial({ color: '#5f6f63', roughness: 0.12, transparent: true, opacity: 0.42, clearcoat: 1, clearcoatRoughness: 0.1 }); water.castShadow = false;
+water.material = new THREE.MeshStandardMaterial({ color: '#5f6f63', roughness: 0.12, transparent: true, opacity: 0.42 }); water.castShadow = false;
 { // joints between the concrete panels, and a damp line at the foot of the wall
   const joint = mat('#6f6e67', 1), damp = mat('#5b6350', 1, 0, { transparent: true, opacity: 0.5 });
   const [a, b, c] = phys.drain.right;
@@ -230,24 +259,24 @@ function cardbox(b) { const g = new THREE.Group(); box(b.w, b.h, b.d, mCard, 0, 
 cardbox(phys.drain.box);
 
 /* ---------- waste: leaves are flat, the rest can be picked up ---------- */
-const waste = [];
+const waste = []; let leaves;
 {
   const leaf = new THREE.Shape(); leaf.moveTo(-1.9, 0); leaf.quadraticCurveTo(-0.3, 1.5, 2, 0); leaf.quadraticCurveTo(-0.3, -1.5, -1.9, 0);
   const lg = new THREE.ShapeGeometry(leaf, 6); lg.rotateX(-Math.PI / 2); { const p = lg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0.09 * p.getX(i) ** 2 + 0.16 * p.getZ(i) ** 2); lg.computeVertexNormals(); }
   const spots = (n, put) => { const m = new THREE.InstancedMesh(lg, mat('#ffffff', 0.8, 0, { side: THREE.DoubleSide }), n), o = new THREE.Object3D(), tones = ['#8a5a22', '#b5792a', '#7c7a2c', '#a8481f', '#5f6b2a']; m.castShadow = m.receiveShadow = true; for (let i = 0; i < n; i++) { put(o, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, new THREE.Color(tones[(rnd() * 5) | 0])); } return m; };
   const place = (s, off) => { const [a, b, c] = phys.drain.line(off), l1 = b[0] - a[0], d = s + 70; if (d <= l1 || !phys.drain.bend) return [a[0] + d, a[1]]; const L = Math.hypot(c[0] - b[0], c[1] - b[1]), t = (d - l1) / L; return [b[0] + (c[0] - b[0]) * t, b[1] + (c[1] - b[1]) * t]; };
   const far = phys.drain.bend ? 350 : 170;
-  scene.add(spots(130, o => { const [x, y] = place(-60 + rnd() * (far + 60), 4 + rnd() * rnd() * (WIDTH - 10)); o.position.set(x, 0.12, -y); o.rotation.set(0, rnd() * 6.3, 0); o.scale.setScalar(0.7 + rnd() * 0.6); }));
+  scene.add(leaves = spots(130, o => { const [x, y] = place(-60 + rnd() * (far + 60), 4 + rnd() * rnd() * (WIDTH - 10)); o.position.set(x, 0.12, -y); o.rotation.set(0, rnd() * 6.3, 0); o.scale.setScalar(0.7 + rnd() * 0.6); }));
   const make = {
     leaves: g => g.add(spots(26, o => { const r = rnd() * 3.6, a = rnd() * 6.3; o.position.set(r * Math.cos(a), 0.3 + (3.6 - r) * 0.5 * rnd(), r * Math.sin(a)); o.rotation.set(rnd() * 0.8 - 0.4, rnd() * 6.3, rnd() * 0.8 - 0.4); o.scale.setScalar(0.95); })),
-    bottle: g => { const m = new THREE.MeshPhysicalMaterial({ color: '#bfe3ee', roughness: 0.12, transparent: true, opacity: 0.55, clearcoat: 1 }); const p = [[0, 0], [2.3, 0.1], [2.5, 0.7], [2.5, 8], [2.3, 9.4], [1.1, 11.6], [1, 12.6]].map(v => new THREE.Vector2(...v)); const b = mesh(new THREE.LatheGeometry(p, 28), m, 0, 2.5, 6, g); b.rotation.x = -Math.PI / 2; const cap = cyl(1.2, 1.3, mat('#1f6fc4', 0.4), 0, 2.5, -7, g, 'z'); cap.castShadow = true; cyl(2.55, 3.4, mat('#2b83d6', 0.5), 0, 2.5, 1.6, g, 'z'); },
+    bottle: g => { const m = new THREE.MeshStandardMaterial({ color: '#bfe3ee', roughness: 0.12, transparent: true, opacity: 0.55 }); const p = [[0, 0], [2.3, 0.1], [2.5, 0.7], [2.5, 8], [2.3, 9.4], [1.1, 11.6], [1, 12.6]].map(v => new THREE.Vector2(...v)); const b = mesh(new THREE.LatheGeometry(p, 28), m, 0, 2.5, 6, g); b.rotation.x = -Math.PI / 2; const cap = cyl(1.2, 1.3, mat('#1f6fc4', 0.4), 0, 2.5, -7, g, 'z'); cap.castShadow = true; cyl(2.55, 3.4, mat('#2b83d6', 0.5), 0, 2.5, 1.6, g, 'z'); },
     paper: g => { const p = new THREE.IcosahedronGeometry(3, 2), a = p.attributes.position; const seen = {}; for (let i = 0; i < a.count; i++) { const k = [a.getX(i), a.getY(i), a.getZ(i)].map(v => v.toFixed(2)).join(); const f = seen[k] ??= 0.74 + rnd() * 0.36; a.setXYZ(i, a.getX(i) * f, a.getY(i) * f, a.getZ(i) * f); } p.computeVertexNormals(); mesh(p, mat('#eeece4', 0.95, 0, { flatShading: true }), 0, 2.6, 0, g); },
     cup: g => { const c = cyl(2.9, 7.4, mat('#e9e4d8', 0.8), 0, 2.8, 0, g, 'z', 2.1); c.rotation.y = 0.5; cyl(3, 1.6, mat('#c33d2e', 0.7), 0, 2.8, 0, g, 'z', 2.75).rotation.y = 0.5; },
     wrapper: g => { const p = new THREE.PlaneGeometry(8, 5.5, 14, 10), a = p.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, 0.5 + 0.55 * Math.sin(a.getX(i) * 1.7) * Math.cos(a.getY(i) * 1.3) + rnd() * 0.25); p.rotateX(-Math.PI / 2); p.computeVertexNormals(); mesh(p, mat('#d8a21b', 0.3, 0.55, { side: THREE.DoubleSide }), 0, 0.3, 0, g); },
   };
-  const list = phys.drain.bend ? [['leaves', 34, 34], ['paper', 60, 58], ['bottle', 118, 66], ['leaves', 150, 28], ['cup', 205, 64], ['wrapper', 250, 30], ['paper', 292, 60]]
-                               : [['leaves', 34, 34], ['paper', 62, 60], ['wrapper', 92, 30], ['bottle', 112, 66], ['cup', 142, 60], ['leaves', 150, 32]];
-  for (const [kind, s, off] of list) { const g = new THREE.Group(), [x, y] = place(s, off); make[kind](g); g.rotation.y = rnd() * 6.3; g.userData = { x, y, ry: g.rotation.y }; g.position.set(x, 0, -y); scene.add(g); waste.push(g); }
+  const list = phys.drain.bend ? [['leaves', 27, 36], ['paper', 60, 58], ['bottle', 118, 66], ['leaves', 150, 28], ['cup', 205, 64], ['wrapper', 250, 30], ['paper', 292, 60]]
+                               : [['leaves', 27, 36], ['paper', 62, 60], ['wrapper', 92, 30], ['bottle', 112, 66], ['cup', 142, 60], ['leaves', 150, 32]];
+  for (const [kind, s, off] of list) { const g = new THREE.Group(), [x, y] = place(s, off); make[kind](g); bake(g); g.rotation.y = rnd() * 6.3; g.userData = { x, y, ry: g.rotation.y }; g.position.set(x, 0, -y); scene.add(g); waste.push(g); }
 }
 
 /* ---------- the robot. Group origin: middle of the robot, on the ground. +x = forward, +z = right ---------- */
@@ -257,7 +286,7 @@ const DECK = 9.4;
 { // perforated metal plate with folded sides
   const s = new THREE.Shape(); s.moveTo(-12.5, -6.5); s.lineTo(12.5, -6.5); s.lineTo(12.5, 6.5); s.lineTo(-12.5, 6.5); s.closePath();
   for (let i = -11.2; i <= 11.3; i += 1.4) for (let j = -5.2; j <= 5.3; j += 1.3) { const h = new THREE.Path(); h.absellipse(i, j, 0.36, 0.36, 0, 6.283, true); s.holes.push(h); }
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.25, bevelEnabled: false, curveSegments: 10 }); g.rotateX(-Math.PI / 2); mesh(g, mBlack, 0, DECK - 0.25, 0, bot);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.25, bevelEnabled: false, curveSegments: 5 }); g.rotateX(-Math.PI / 2); mesh(g, mBlack, 0, DECK - 0.25, 0, bot);
   for (const z of [-6.4, 6.4]) { box(25, 1.9, 0.22, mBlack, 0, DECK - 1.1, z, bot); }
   for (const x of [-12.4, 12.4]) box(0.22, 1.3, 13, mBlack, x, DECK - 0.8, 0, bot);
   box(9.7, 5, 4.4, mPlastic, 0, 6.1, 0, bot);              // 12 V battery under the plate
@@ -275,11 +304,11 @@ const wheels = [];
   for (const x of [-7, 7]) for (const z of [-9.6, 9.6]) {
     const place = new THREE.Group(), spin = new THREE.Group(), out = Math.sign(z); place.position.set(x, 6.5, z); if (out < 0) place.rotation.y = Math.PI; place.add(spin); bot.add(place);
     mesh(tyre, mRubber, 0, 0, 0, spin); mesh(rim, mYellow, 0, 0, 0, spin); mesh(disc, mYellow, 0, 0, 0.7, spin); cyl(0.95, 1.2, mPlastic, 0, 0, 1.3, spin, 'z'); cyl(0.35, 0.5, mSteel, 0, 0, 2, spin, 'z');
-    const l = lugs.clone(); l.castShadow = l.receiveShadow = true; spin.add(l); wheels.push({ spin, left: out < 0, sign: out });
+    const l = lugs.clone(); l.castShadow = l.receiveShadow = true; spin.add(l); bake(spin); wheels.push({ spin, left: out < 0, sign: out });
     const zi = z - out * 4.6; cyl(1.25, 3.4, mSteel, x, 6.5, zi - out * 0.7, bot, 'z'); box(2.7, 2.7, 1.7, mYellow, x, 6.5, zi + out * 1.6, bot); cyl(0.3, 2.2, mSteel, x, 6.5, z - out * 2.4, bot, 'z');   // geared motor
   }
 }
-const wire = (color, ...p) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(a => new THREE.Vector3(...a))), 26, 0.13, 6), mat(color, 0.5), 0, 0, 0, bot);
+const wire = (color, ...p) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(a => new THREE.Vector3(...a))), 18, 0.13, 5), mat(color, 0.5), 0, 0, 0, bot);
 { // ESP32 between the two L298N boards, on spacers
   const y = DECK + 0.9;
   for (const z of [-4.35, 4.35]) {
@@ -303,13 +332,14 @@ wire('#2ecc71', [12.8, 10.6, 0.4], [12.5, 12.2, 1.6], [11.6, 11, 1.2]);
 if (FULL) for (const x of [10, -10]) { sonar(x, 14.8, 11.5, -Math.PI / 2); box(1.4, 0.22, 5.4, mBlack, x, 13.6, 9, bot); box(1.4, 4.6, 0.22, mBlack, x, 11.4, 6.6, bot); box(1.4, 1.6, 0.22, mBlack, x, 14.3, 11.2, bot); wire('#2ecc71', [x, 14.1, 11], [x - 1, 14.2, 8], [x > 0 ? 8 : -3, 11, 5.6], [8.4, 10.8, 1.6]); }
 let fill;
 { // waste container at the back
-  const x = -8, g = new THREE.MeshPhysicalMaterial({ color: '#7fae95', roughness: 0.25, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }), y = DECK + 0.1;
+  const x = -8, g = new THREE.MeshStandardMaterial({ color: '#7fae95', roughness: 0.25, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }), y = DECK + 0.1;
   for (const s of [-1, 1]) { box(8.6, 8.4, 0.25, g, x, y + 4.2, s * 5.9, bot); box(0.25, 8.4, 11.8, g, x + s * 4.3, y + 4.2, 0, bot); } box(8.6, 0.25, 11.8, mat('#5d8a72', 0.5), x, y + 0.1, 0, bot);
   const rim = mat('#4d7a63', 0.5); for (const s of [-1, 1]) { box(9.2, 0.5, 0.6, rim, x, y + 8.4, s * 5.95, bot); box(0.6, 0.5, 12.3, rim, x + s * 4.35, y + 8.4, 0, bot); }
   fill = box(8.1, 1, 11.3, mat('#6e5327', 1, 0, { map: mGrass.map }), x, y + 0.7, 0, bot); fill.visible = false;
   if (BIN) { box(0.7, 15.6, 0.7, mBlack, -12.9, y + 7.6, 0, bot); box(3.6, 0.35, 0.9, mBlack, -11.3, y + 15.5, 0, bot); sonar(-9.9, y + 15, 0, 0, -Math.PI / 2); wire('#2ecc71', [-10.2, y + 15.6, 0.8], [-13.6, y + 14, 1], [-13.4, y + 3, 1.2], [-12.7, DECK - 1, 2]); }
 }
-$('scoop').hidden = false;
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(38, 34), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: picture(64, 64, g => { const q = g.createRadialGradient(32, 32, 6, 32, 32, 31); q.addColorStop(0, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'transparent'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }) }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = 0.45; blob.visible = false; bot.add(blob);   // stands in for the shadow in light mode
 
 /* ---------- the arm: a toy arm with its own remote. Shapes and movement only, no link to the ESP32 ---------- */
 const BASE = { x: 2.6, y: DECK + 5.4 }, L1 = 11, L2 = 11.5, L3 = 8.6;
@@ -327,6 +357,8 @@ const yaw = new THREE.Group(), shoulder = new THREE.Group(), elbow = new THREE.G
   const m = mat('#e8542a', 0.45, 0, { side: THREE.DoubleSide }); const c = mesh(sc, m, 6.6, 0.4, 0, wrist); c.rotation.z = Math.PI * 1.02; for (const s of [-1, 1]) { const e = mesh(new THREE.CircleGeometry(2.2, 26, Math.PI, Math.PI), m, 6.6, 0.4, s * 2.3, wrist); e.castShadow = true; }
   for (const [x, z] of [[-1, 1.4], [0.5, -1.2]]) wire('#191919', [BASE.x + x - 2, DECK + 2.6, z], [BASE.x - 3.4, DECK + 5, z], [BASE.x - 2, DECK + 7.5, z * 1.2]);
 }
+for (const g of [yaw, shoulder, elbow, wrist]) bake(g, [shoulder, elbow, wrist].filter(k => k !== g));
+bake(bot, [yaw, led, fill, blob, ...wheels.map(w => w.spin)]);
 const REST = { yaw: 0, r: 15.5, h: 17.5, p: -0.5 };         // folded over the nose, above what the front sensor sees
 const arm = { ...REST, plan: [], t: 0, from: null, item: null, busy: false };
 function poseArm() {                                       // two-link reach: put the scoop at r, h with pitch p
@@ -359,17 +391,26 @@ function moveArm(dt) {
   arm.plan.shift(); arm.t = 0; arm.from = { ...arm };
 }
 function resetWorld() {
-  phys.reset(); dropBox(); asked = '';
+  phys.reset(); dropBox(); asked = ''; autoStop = 0;
   Object.assign(arm, REST, { busy: false, plan: [], item: null });
   for (const w of waste) { scene.attach(w); const u = w.userData; w.position.set(u.x, 0, -u.y); w.rotation.set(0, u.ry, 0); w.scale.setScalar(1); w.visible = true; u.held = false; }
   sent = {};
 }
 
 /* ---------- controls: they press the push buttons in the circuit ---------- */
-let asked = '', running = false, sent = {}, extraMesh = null;
+let asked = '', running = false, linked = false, everLinked = false, rate = null, held = [], autoStop = 0, sent = {}, extraMesh = null;
 const pads = [...document.querySelectorAll('#pad button')];
-const press = b => { if (b.classList.contains('on')) return; b.classList.add('on'); b.downAt = performance.now(); const p = b.dataset.part; velxio.press(p); asked = p === 'btnFollow' ? 'follow' : p === 'btnStop' ? 'stop' : 'drive'; if (!running) tell('Press Run first'); };
-const letGo = b => { if (!b.classList.contains('on')) return; const wait = Math.max(0, 180 - (performance.now() - b.downAt)); setTimeout(() => { b.classList.remove('on'); velxio.release(b.dataset.part); }, wait); };
+const press = b => { if (b.classList.contains('on')) { if (b.wait) { clearInterval(b.wait); b.wait = 0; b.simAt = now; } return; }   // pressed again in time: it stays down
+  b.classList.add('on'); clearInterval(b.wait); b.downAt = performance.now(); b.simAt = now; b.from = [phys.x, phys.y, phys.th]; const p = b.dataset.part; velxio.press(p); asked = p === 'btnFollow' ? 'follow' : p === 'btnStop' ? 'stop' : 'drive'; if (!running) tell('Press Run first'); };
+// A short tap still counts: the button stays down for 0.25 s of ESP32 time, however slowly it runs here (12 s at most).
+const letGo = b => {
+  if (!b.classList.contains('on') || b.wait) return;
+  b.wait = setInterval(() => {
+    const real = performance.now() - b.downAt; if (running && now - b.simAt < 0.25 && real < 12000) return;
+    clearInterval(b.wait); b.wait = 0; b.classList.remove('on'); velxio.release(b.dataset.part);
+    held.push([b.dataset.part, Math.round(real) / 1000, +(now - b.simAt).toFixed(2)]); held = held.slice(-6);
+  }, 20);
+};
 for (const b of pads) {
   b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => letGo(b));
@@ -382,46 +423,60 @@ function dropBox() { if (extraMesh) { scene.remove(extraMesh); extraMesh = null;
 $('box').onclick = () => {
   if (phys.extra) return dropBox();
   const d = BODY.hx + 62, x = phys.x + d * Math.cos(phys.th), y = phys.y + d * Math.sin(phys.th);
-  phys.extra = { x, y, th: phys.th + 0.12, w: 18, d: 24, h: 19 }; phys.walls(); extraMesh = cardbox(phys.extra); $('box').textContent = 'Take the box away';
+  phys.extra = { x, y, th: phys.th + 0.12, w: 18, d: 24, h: 19 }; phys.walls(); extraMesh = cardbox(phys.extra); dirty = 3; $('box').textContent = 'Take the box away';
 };
 $('scoop').onclick = scoop; $('again').onclick = () => { resetWorld(); tell('Back at the start', 1.5); };
-let view = 'follow'; const setView = v => { view = v; document.querySelectorAll('#view button').forEach(b => b.classList.toggle('on', b.dataset.cam === v)); aim(true); };
+const setView = v => { view = v; document.querySelectorAll('#view button').forEach(b => b.classList.toggle('on', b.dataset.cam === v)); resize(); aim(true); };
 document.querySelectorAll('#view button').forEach(b => b.onclick = () => setView(b.dataset.cam));
 const last = new THREE.Vector3();
 function aim(jump) {
   const here = new THREE.Vector3(phys.x + 14 * Math.cos(phys.th), 7, -(phys.y + 14 * Math.sin(phys.th)));
   if (jump) {
-    if (view === 'follow') { orbit.target.copy(here); camera.position.copy(here).add(new THREE.Vector3(-62, 58, -84)); }
+    if (view === 'follow') { orbit.target.copy(here); camera.position.copy(here).add(new THREE.Vector3(-46, 50, -88)); }
     else { const e = phys.drain.right[2], cx = (e[0] - 70) / 2, cz = -(e[1] + WALL_Y + WIDTH) / 2, far = phys.drain.bend ? 1.25 : 1; orbit.target.set(cx, 0, cz); camera.position.set(...(view === 'top' ? [cx - 0.1, 470 * far, cz] : [cx - 120 * far, 215 * far, cz - 285 * far])); if (view === 'top') camera.up.set(0, 1, 0); }
   } else if (view === 'follow') { const d = here.clone().sub(last); orbit.target.add(d); camera.position.add(d); }
   last.copy(here); orbit.update();
 }
-/* On a wide screen the panels cover the bottom left, so nothing important is drawn there. */
 
 /* ---------- the loop: physics on the ESP32's clock, drawing on the screen's ---------- */
 let acc = 0, duty = { l: 0, r: 0 }, lastSet = {}, reading = {}, now = 0;
 const side = (f, a, b) => { const v = [a, b].map(id => f.parts[id]?.drive).filter(Number.isFinite); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0; };
 function feed(id, cm) { if (!has.has(id)) return; reading[id] = cm; const v = Math.round(cm * 10) / 10; if (now - (lastSet[id] ?? -1) < 0.03 || sent[id] === v) return; lastSet[id] = now; sent[id] = v; velxio.set(id, { distance: v }); }
 velxio.onFrame(f => {
-  running = f.running; if (!f.running) { duty = { l: 0, r: 0 }; return; }
-  now = f.t ?? now; duty = { l: side(f, 'motorFL', 'motorRL'), r: side(f, 'motorFR', 'motorRR') };
+  running = f.running; if (!f.running) { duty = { l: 0, r: 0 }; linked = everLinked = false; return; }
+  const moved = duty.l > 0 && duty.r > 0; now += f.dt; linked = has.has('led') ? !!f.parts.led?.on : now > 1.5; everLinked ||= linked; duty = { l: side(f, 'motorFL', 'motorRL'), r: side(f, 'motorFR', 'motorRR') };
+  const still = !duty.l && !duty.r, ahead = reading.sonarFront ?? 400;
+  if (!still) autoStop = 0;                                // the motors were cut while forward was still being asked for
+  else if (moved && ahead < 26 && (asked === 'follow' || pads.some(b => b.dataset.part === 'btnForward' && b.classList.contains('on')))) autoStop = ahead;
   acc = Math.min(acc + f.dt, 0.25);
   while (acc >= 0.002) { phys.step(duty.l, duty.r, 0.002); moveArm(0.002); acc -= 0.002; }
   for (const id in SENSORS) feed(id, phys.sense(id));
   feed('sonarContainer', phys.bin);
 });
-velxio.on('reset', () => { lastSet = {}; now = 0; acc = 0; resetWorld(); });
+velxio.on('reset', () => { linked = everLinked = false; marks = []; rate = null; lastSet = {}; now = 0; acc = 0; resetWorld(); });
 velxio.on('visibility', v => { visible = v; });
 let visible = true;
 
+let marks = [], slowSince = 0;
+function pace() {                                          // ESP32 seconds per real second, over the last 3 seconds
+  const t = performance.now(); if (!running) { marks = []; rate = null; slowSince = 0; return; }
+  marks.push([t, now]); while (marks.length > 2 && t - marks[0][0] > 3000) marks.shift();
+  if (t - marks[0][0] > 1500) rate = (now - marks[0][1]) / (t - marks[0][0]) * 1000;
+  if (rate !== null && rate < 0.6) slowSince ||= t; else slowSince = 0;
+  if (slowSince && t - slowSince > 4000 && !light && !chosen) setLight(true);   // help a slow computer by itself, once
+}
 function words() {
   const l = Math.round(duty.l * 255), r = Math.round(duty.r * 255), front = reading.sonarFront ?? 400, going = Math.abs(l) + Math.abs(r) > 0;
   if (performance.now() < noteUntil) return [note, false];
-  if (!running) return ['Press Run to start the robot', false];
+  if (!running) return ['Press Run (green triangle) to start', false];
+  if (!everLinked) return ['Starting the ESP32, please wait', false];
+  if (rate !== null && rate < 0.25) return ['Running slowly on this computer. Hold the button longer.', true];
+  if (!linked) return ['Phone link lost: the robot stops by itself', true];
   if (phys.touching) return ['Touching something', true];
   if (going && asked === 'follow') return [Math.abs(l - r) > 60 ? 'Following the wall: turning at the bend' : 'Following the wall by itself', false];
   if (going) return [l > 0 && r > 0 ? 'Driving forward' : l < 0 && r < 0 ? 'Driving back' : l < r ? 'Turning left' : 'Turning right', false];
-  if (front < 21) return [`Stopped by itself: obstacle ${Math.floor(front)} cm ahead`, true];
+  if (autoStop) return [`Stopped by itself: obstacle ${Math.floor(front)} cm ahead`, true];
+  if (front < 21) return [`Obstacle ${Math.floor(front)} cm ahead: forward is locked`, true];
   if (BIN && phys.bin <= 5) return ['Container full. Empty it: Back to start', true];
   return [asked === 'stop' ? 'STOP pressed. Robot is standing' : 'Ready. Hold an arrow to drive', false];
 }
@@ -432,23 +487,33 @@ function panel() {
   const rows = [['Front sensor', cm(reading.sonarFront)]];
   if (FULL) rows.push(['Wall sensor, front', cm(reading.sonarWallFront)], ['Wall sensor, rear', cm(reading.sonarWallRear)]);
   if (BIN) rows.push(['Container', Math.round(Math.min(100, (BIN_EMPTY - phys.bin) * 10)) + '% full']);
-  rows.push(['Left motors', Math.round(duty.l * 255) + ' / 255'], ['Right motors', Math.round(duty.r * 255) + ' / 255'], ['Speed', Math.round(Math.abs(phys.l + phys.r) / 2) + ' cm/s'], [FULL ? 'Closest to the wall' : 'Tyre to wall', Math.floor(FULL ? phys.minWall : phys.gap(phys.wall)) + ' cm']);
+  rows.push(['ESP32 speed', rate === null ? '-' : Math.round(Math.min(rate, 1) * 100) + '% of real'], ['Left motors', Math.round(duty.l * 255) + ' / 255'], ['Right motors', Math.round(duty.r * 255) + ' / 255'], ['Speed', Math.round(Math.abs(phys.l + phys.r) / 2) + ' cm/s'], [FULL ? 'Closest to the wall' : 'Tyre to wall', Math.floor(FULL ? phys.minWall : phys.gap(phys.wall)) + ' cm']);
   const key = JSON.stringify(rows); if (key !== rowsKey) { rowsKey = key; $('data').innerHTML = rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join(''); }
 }
-function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 0.9 ? 56 : 38; camera.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 0.9 ? 56 : 38; camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * (view === 'follow' ? 0.13 : 0.05), innerWidth, innerHeight); camera.updateProjectionMatrix(); dirty = 3; }
+addEventListener('resize', resize); resize(); orbit.addEventListener('change', () => { dirty = Math.max(dirty, 1); });
+function setLight(on) { light = on; $('light').classList.toggle('on', on); sun.castShadow = !on; blob.visible = on; leaves.count = on ? 45 : 130; renderer.setPixelRatio(on ? 0.8 : SHARP); resize(); }
+$('light').onclick = () => { chosen = true; setLight(!light); };
 function draw() {
   bot.position.set(phys.x, 0, -phys.y); bot.rotation.y = phys.th;
   for (const w of wheels) w.spin.rotation.z = -w.sign * (w.left ? phys.spinL : phys.spinR);
   const level = (BIN_EMPTY - phys.bin) * 0.72; fill.visible = level > 0; fill.scale.y = Math.max(0.01, level); fill.position.y = DECK + 0.3 + level / 2;
-  led.material.emissiveIntensity = running ? 3 : 0; poseArm();
+  led.material.emissiveIntensity = linked ? 3 : 0; poseArm();
   const [cx, cz] = [phys.x + 20, -phys.y]; sun.target.position.set(cx, 0, cz); sun.position.set(cx - 75, 175, cz - 95);
-  aim(false); renderer.render(scene, camera);
+  renderer.shadowMap.needsUpdate = !light; renderer.render(scene, camera);
 }
-let ticks = 0;
-function loop() { requestAnimationFrame(loop); if (!visible) return; draw(); if (ticks++ % 6 === 0) panel(); }
-setView('follow'); poseArm(); panel(); loop();
-setInterval(() => velxio.telemetry({ x: +phys.x.toFixed(1), y: +phys.y.toFixed(1), deg: +(phys.th / RAD).toFixed(1), left: Math.round(duty.l * 255), right: Math.round(duty.r * 255), speed: +((phys.l + phys.r) / 2).toFixed(1), front: reading.sonarFront, wallFront: reading.sonarWallFront, wallRear: reading.sonarWallRear, bin: phys.bin, minWall: +phys.minWall.toFixed(1), touches: phys.touches, state: $('state').textContent, frames: ticks }), 200);
+/* Draw 25 times a second at most (light: 15), and only when something moved. A small laptop then has time left for the ESP32. */
+let ticks = 0, drawn = 0, was = '', lastDraw = 0, drawMs = 0;
+function loop(t) {
+  requestAnimationFrame(loop); if (!visible || t - lastDraw < (light ? 64 : 38)) return;
+  lastDraw = t; aim(false);
+  const key = [phys.x.toFixed(2), phys.y.toFixed(2), phys.th.toFixed(3), phys.spinL.toFixed(2), phys.spinR.toFixed(2), arm.t, arm.busy, phys.bin, linked, !!phys.extra].join();
+  if (key !== was) { was = key; dirty = 2; }
+  if (dirty > 0) { dirty--; const a = performance.now(); draw(); drawMs = drawMs * 0.9 + (performance.now() - a) * 0.1; drawn++; }
+  if (ticks++ % 5 === 0) { pace(); panel(); }
+}
+setView('follow'); poseArm(); bake(scene, [bot, ...waste]); panel(); requestAnimationFrame(loop);
+setInterval(() => velxio.telemetry({ x: +phys.x.toFixed(1), y: +phys.y.toFixed(1), deg: +(phys.th / RAD).toFixed(1), left: Math.round(duty.l * 255), right: Math.round(duty.r * 255), speed: +((phys.l + phys.r) / 2).toFixed(1), front: reading.sonarFront, wallFront: reading.sonarWallFront, wallRear: reading.sonarWallRear, bin: phys.bin, minWall: +phys.minWall.toFixed(1), touches: phys.touches, state: $('state').textContent, drawn, drawMs: +drawMs.toFixed(1), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, light, linked, simTime: +now.toFixed(2), pct: rate === null ? null : Math.round(rate * 100), trip: +phys.trip.toFixed(1), autoStop, log: held }), 200);
 velxio.on('command', c => { if (c.view) setView(c.view); if (c.click) $(c.click)?.click(); });
 </script>
 </body>

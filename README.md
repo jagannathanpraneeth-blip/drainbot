@@ -12,8 +12,10 @@ already here and runs in the simulation.
 1. **Drain drive, works offline.** Download this project (green **Code** button, then
    **Download ZIP**), unzip it, and open [`simulation/index.html`](simulation/index.html).
    It runs in any browser with nothing to install.
-2. **Realistic 3D model, needs internet.** Still being finished. The robot shows up, but its
-   buttons respond very slowly. The files are in [`simulation/velxio/`](simulation/velxio/).
+2. **Realistic 3D model, needs internet.** The same robot code on a simulated ESP32, with the
+   wiring. Follow the steps in [`simulation/velxio/`](simulation/velxio/README.md).
+
+![The 3D model](simulation/velxio/A-prototype.png)
 
 ## What works so far
 
